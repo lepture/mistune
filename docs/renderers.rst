@@ -167,6 +167,12 @@ methods from plugins:
     block_math(self, text)
     inline_math(self, text)
 
+To give repeated references unique ids and matching backlinks, the built-in
+``footnote_ref`` receives an extra ``occurrence`` argument (from the second
+reference to a note) and ``footnote_item`` receives ``ref_ids``. These are
+passed only while neither method is overridden. If you override either one
+with the signature listed above, it is called as before.
+
 
 reStructuredText Renderer
 -------------------------

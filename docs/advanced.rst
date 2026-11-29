@@ -313,8 +313,8 @@ Plugin elements
     { 'type': 'superscript', 'children': list[dict] }
     { 'type': 'subscript', 'children': list[dict] }
 
-    # footnotes plugin
-    { 'type': 'footnote_ref', 'raw': str, 'attrs': {'index': int} }
+    # footnotes plugin; "occurrence" is set from the second reference to a note
+    { 'type': 'footnote_ref', 'raw': str, 'attrs': {'index': int, 'occurrence': int} }
     {
         'type': 'footnotes',
         'children': [

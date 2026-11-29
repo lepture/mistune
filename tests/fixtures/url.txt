@@ -103,6 +103,48 @@ https://example.com/foo.
 
 
 ```````````````````````````````` example
+See https://example.org/wiki/Acme_(Inc.).
+.
+<p>See <a href="https://example.org/wiki/Acme_(Inc.)">https://example.org/wiki/Acme_(Inc.)</a>.</p>
+````````````````````````````````
+
+
+```````````````````````````````` example
+https://example.org/wiki/Acme_(Inc.)
+.
+<p><a href="https://example.org/wiki/Acme_(Inc.)">https://example.org/wiki/Acme_(Inc.)</a></p>
+````````````````````````````````
+
+
+```````````````````````````````` example
+https://example.org/wiki/Acme_(Inc.Corp.).
+.
+<p><a href="https://example.org/wiki/Acme_(Inc.Corp.)">https://example.org/wiki/Acme_(Inc.Corp.)</a>.</p>
+````````````````````````````````
+
+
+```````````````````````````````` example
+https://example.org/wiki/Acme_(Inc,).
+.
+<p><a href="https://example.org/wiki/Acme_(Inc,)">https://example.org/wiki/Acme_(Inc,)</a>.</p>
+````````````````````````````````
+
+
+```````````````````````````````` example
+https://example.org/a((Inc.)).
+.
+<p><a href="https://example.org/a((Inc.))">https://example.org/a((Inc.))</a>.</p>
+````````````````````````````````
+
+
+```````````````````````````````` example
+https://example.org/wiki/Acme_(Inc.).)
+.
+<p><a href="https://example.org/wiki/Acme_(Inc.)">https://example.org/wiki/Acme_(Inc.)</a>.)</p>
+````````````````````````````````
+
+
+```````````````````````````````` example
 https://example.com/foo;
 .
 <p><a href="https://example.com/foo">https://example.com/foo</a>;</p>

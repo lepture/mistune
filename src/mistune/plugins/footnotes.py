@@ -1,5 +1,5 @@
 import re
-from typing import TYPE_CHECKING, Any, Dict, List, Match, Union
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Match, Union
 
 from ..core import BlockState
 from ..util import unikey
@@ -42,24 +42,24 @@ def parse_inline_footnote(inline: "InlineParser", m: Match[str], state: "InlineS
             notes.append(key)
             indexes[key] = len(notes) - 1
             state.env["footnotes"] = notes
-        ref_counts = state.env.get("footnote_ref_counts")
-        if not ref_counts:
-            ref_counts = {}
-            state.env["footnote_ref_counts"] = ref_counts
-        occurrence = ref_counts.get(key, 0) + 1
-        ref_counts[key] = occurrence
         note_index = indexes[key] + 1
-        ref_id = "fnref-" + str(note_index)
-        if occurrence > 1:
-            ref_id = ref_id + "-" + str(occurrence)
-        backrefs = state.env.get("footnote_backrefs")
-        if not backrefs:
-            backrefs = {}
-            state.env["footnote_backrefs"] = backrefs
-        backrefs.setdefault(key, []).append(ref_id)
         attrs: Dict[str, Any] = {"index": note_index}
-        if occurrence > 1:
-            attrs["occurrence"] = occurrence
+        if state.env.get("footnote_unique_ids"):
+            ref_counts = state.env.get("footnote_ref_counts")
+            if not ref_counts:
+                ref_counts = {}
+                state.env["footnote_ref_counts"] = ref_counts
+            occurrence = ref_counts.get(key, 0) + 1
+            ref_counts[key] = occurrence
+            ref_id = "fnref-" + str(note_index)
+            if occurrence > 1:
+                ref_id = ref_id + "-" + str(occurrence)
+                attrs["occurrence"] = occurrence
+            backrefs = state.env.get("footnote_backrefs")
+            if not backrefs:
+                backrefs = {}
+                state.env["footnote_backrefs"] = backrefs
+            backrefs.setdefault(key, []).append(ref_id)
         state.append_token({"type": "footnote_ref", "raw": key, "attrs": attrs})
     else:
         state.append_token({"type": "text", "raw": m.group(0)})
@@ -112,7 +112,7 @@ def md_footnotes_hook(
         return result
 
     children = [parse_footnote_item(md.block, k, i + 1, state) for i, k in enumerate(notes)]
-    if md.renderer and md.renderer.NAME == "html":
+    if md.renderer and state.env.get("footnote_unique_ids"):
         backrefs = state.env.get("footnote_backrefs") or {}
         for item in children:
             item["attrs"]["ref_ids"] = backrefs.get(item["attrs"]["key"])
@@ -187,7 +187,21 @@ def footnotes(md: "Markdown") -> None:
     )
     md.after_render_hooks.append(md_footnotes_hook)
 
+    builtin: Dict[str, Callable[..., str]] = {}
     if md.renderer and md.renderer.NAME == "html":
         md.renderer.register("footnote_ref", render_footnote_ref)
         md.renderer.register("footnote_item", render_footnote_item)
         md.renderer.register("footnotes", render_footnotes)
+        builtin = {name: md.renderer._get_method(name) for name in ("footnote_ref", "footnote_item")}
+
+    def unique_ids_hook(md: "Markdown", state: BlockState) -> None:
+        # Unique ids need extra arguments for footnote_ref and footnote_item.
+        # Send them only while both still use the methods registered above, so
+        # overrides written for the documented signatures keep working.
+        renderer = md.renderer
+        state.env["footnote_unique_ids"] = renderer is None or (
+            bool(builtin)
+            and all(not hasattr(renderer, name) and renderer._get_method(name) is m for name, m in builtin.items())
+        )
+
+    md.before_render_hooks.append(unique_ids_hook)

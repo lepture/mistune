@@ -1,4 +1,4 @@
-from mistune import create_markdown
+from mistune import HTMLRenderer, create_markdown
 from mistune.plugins.math import math_in_list, math_in_quote
 from mistune.plugins.table import table_in_list, table_in_quote
 from tests import BaseTestCase
@@ -96,3 +96,97 @@ class TestFootnoteReferenceDefinitions(BaseTestCase):
         text = "Text[^one].\n\n[^one]: See [link][missing].\n\n    Another paragraph.\n"
         result = create_markdown(plugins=["footnotes"])(text)
         self.assertIn("[link][missing]", result)
+
+
+ONE_REF = "Once[^a].\n\n[^a]: Note."
+TWO_REFS = "First[^a] and second[^a].\n\n[^a]: Note."
+
+
+class DocumentedFootnoteItem(HTMLRenderer):
+    # signature listed in docs/renderers.rst
+    def footnote_item(self, text, key, index):
+        return '<li id="fn-' + str(index) + '">' + text + "</li>"
+
+
+class DocumentedFootnoteRef(HTMLRenderer):
+    # signature listed in docs/renderers.rst
+    def footnote_ref(self, key, index):
+        return '<sup id="r' + str(index) + '">' + str(index) + "</sup>"
+
+
+class TestFootnoteRendererOverrides(BaseTestCase):
+    def render(self, renderer, text):
+        return create_markdown(renderer=renderer, plugins=["footnotes"])(text)
+
+    def test_footnote_item_override(self):
+        for text in (ONE_REF, TWO_REFS):
+            result = self.render(DocumentedFootnoteItem(), text)
+            self.assertIn('<li id="fn-1"><p>Note.</p>\n</li>', result)
+            self.assertNotIn("fnref-1-2", result)
+
+    def test_footnote_ref_override(self):
+        result = self.render(DocumentedFootnoteRef(), ONE_REF)
+        self.assertIn('<sup id="r1">1</sup>', result)
+        self.assertIn('<a href="#fnref-1" class="footnote">', result)
+
+        result = self.render(DocumentedFootnoteRef(), TWO_REFS)
+        self.assertEqual(result.count('<sup id="r1">1</sup>'), 2)
+        # the default footnote_item must not link to ids the override never wrote
+        self.assertIn('<a href="#fnref-1" class="footnote">', result)
+        self.assertNotIn("fnref-1-2", result)
+
+    def test_both_overridden(self):
+        class Both(DocumentedFootnoteItem, DocumentedFootnoteRef):
+            pass
+
+        for text in (ONE_REF, TWO_REFS):
+            result = self.render(Both(), text)
+            self.assertIn('<sup id="r1">1</sup>', result)
+            self.assertIn('<li id="fn-1">', result)
+
+    def test_registered_functions(self):
+        def footnote_item(renderer, text, key, index):
+            return '<li id="fn-' + str(index) + '">' + text + "</li>"
+
+        def footnote_ref(renderer, key, index):
+            return '<sup id="r' + str(index) + '">' + str(index) + "</sup>"
+
+        for name, func, expected in (
+            ("footnote_item", footnote_item, '<li id="fn-1"><p>Note.</p>\n</li>'),
+            ("footnote_ref", footnote_ref, '<sup id="r1">1</sup>'),
+        ):
+            md = create_markdown(plugins=["footnotes"])
+            md.renderer.register(name, func)
+            for text in (ONE_REF, TWO_REFS):
+                self.assertIn(expected, md(text))
+
+    def test_override_registered_after_first_render(self):
+        md = create_markdown(plugins=["footnotes"])
+        self.assertIn('id="fnref-1-2"', md(TWO_REFS))
+
+        def footnote_item(renderer, text, key, index):
+            return '<li id="fn-' + str(index) + '">' + text + "</li>"
+
+        md.renderer.register("footnote_item", footnote_item)
+        result = md(TWO_REFS)
+        self.assertIn('<li id="fn-1"><p>Note.</p>\n</li>', result)
+        self.assertNotIn("fnref-1-2", result)
+
+    def test_unrelated_overrides_keep_unique_ids(self):
+        class Paragraphs(HTMLRenderer):
+            def paragraph(self, text):
+                return "<p class='x'>" + text + "</p>\n"
+
+        class Section(HTMLRenderer):
+            def footnotes(self, text):
+                return "<footer>" + text + "</footer>"
+
+        for renderer in (HTMLRenderer(), Paragraphs(), Section()):
+            result = self.render(renderer, TWO_REFS)
+            self.assertIn('id="fnref-1-2"', result)
+            self.assertIn('<a href="#fnref-1-2" class="footnote">', result)
+
+    def test_ast_marks_repeated_references(self):
+        md = create_markdown(renderer="ast", plugins=["footnotes"])
+        refs = [t["attrs"] for t in md(TWO_REFS)[0]["children"] if t["type"] == "footnote_ref"]
+        self.assertEqual(refs, [{"index": 1}, {"index": 1, "occurrence": 2}])

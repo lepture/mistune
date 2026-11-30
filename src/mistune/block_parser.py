@@ -72,6 +72,17 @@ class BlockParser(Parser[BlockState]):
         "raw_html": RAW_HTML,
     }
 
+    # A line that starts one of these blocks ends a paragraph, so it cannot be the
+    # destination of a link reference definition that starts on the line before it.
+    _PARAGRAPH_BREAK = re.compile(
+        "(?:" + SPECIFICATION["fenced_code"] + ")"
+        "|(?:" + SPECIFICATION["atx_heading"] + ")"
+        "|(?:" + SPECIFICATION["thematic_break"] + ")"
+        "|(?:" + SPECIFICATION["block_quote"] + ")",
+        re.M,
+    )
+    _HTML_START = re.compile(RAW_HTML, re.M)
+
     DEFAULT_RULES = (
         "fenced_code",
         "indent_code",
@@ -250,6 +261,9 @@ class BlockParser(Parser[BlockState]):
         if not key:
             return None
 
+        if self._destination_starts_a_block(state, m.end()):
+            return None
+
         href, href_pos = parse_link_href(state.src, m.end(), block=True, max_nested_level=self.max_nested_level)
         if href is None:
             return None
@@ -291,6 +305,30 @@ class BlockParser(Parser[BlockState]):
                 data["title"] = title
             state.env["ref_links"][key] = data
         return end_pos
+
+    def _destination_starts_a_block(self, state: BlockState, pos: int) -> bool:
+        """Tell whether the destination of a reference is on a line that starts a block."""
+        src = state.src
+        end = pos
+        while end < state.cursor_max and src[end] in " \t\n":
+            end += 1
+        newline = src.rfind("\n", pos, end)
+        if newline < 0:
+            return False
+        if self._PARAGRAPH_BREAK.match(src, newline + 1):
+            return True
+        m = self._HTML_START.match(src, newline + 1)
+        return m is not None and self._html_start_ends_paragraph(m.group(1))
+
+    @staticmethod
+    def _html_start_ends_paragraph(marker: str) -> bool:
+        """Tell whether an HTML block that begins with ``marker`` can interrupt a paragraph."""
+        if marker[1] in "!?":
+            return True
+        if marker.startswith("</"):
+            return marker[2:].lower() in BLOCK_TAGS
+        name = marker[1:].lower()
+        return name in BLOCK_TAGS or name in PRE_TAGS
 
     def extract_block_quote(self, m: Match[str], state: BlockState) -> Tuple[str, Optional[int], Set[int]]:
         """Extract text and cursor end position of a block quote."""

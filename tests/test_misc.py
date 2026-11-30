@@ -120,12 +120,12 @@ class TestMiscCases(TestCase):
     def test_ref_link_destination_on_html_block_line(self):
         # An HTML block that can interrupt a paragraph is not a destination
         markdown = mistune.create_markdown(escape=False)
-        for line in ("<div>", "</p>", "<script>", "<pre>", "<!-- c -->", "<?php", "<h1>"):
+        for line in ("<div>", "<DIV>", "</p>", "</P>", "<script>", "<pre>", "<PRE>", "<!-- c -->", "<?php", "<h1>"):
             with self.subTest(line=line):
                 html = markdown("[foo]:\n" + line + "\n")
                 self.assertTrue(html.startswith("<p>[foo]:</p>\n" + line), html)
         # and one that cannot is
-        for line in ("<a>", "<span>", "<bar>"):
+        for line in ("<a>", "<span>", "<bar>", "</pre>", "</a>"):
             with self.subTest(line=line):
                 self.assertIn('<a href="', markdown("[foo]:\n" + line + "\n\n[foo]\n"))
 

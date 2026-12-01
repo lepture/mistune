@@ -16,6 +16,7 @@ from .core import BaseRenderer, BlockState, InlineState
 from .inline_parser import InlineParser
 from .markdown import Markdown
 from .plugins import Plugin, PluginRef, import_plugin
+from .renderers.ansi import ANSIRenderer
 from .renderers.html import HTMLRenderer
 from .util import escape, escape_url, safe_entity, unikey
 
@@ -91,6 +92,7 @@ def markdown(
 __all__ = [
     "Markdown",
     "HTMLRenderer",
+    "ANSIRenderer",
     "BlockParser",
     "BlockState",
     "BaseRenderer",

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Optional
 
 from . import __version__ as version
 from . import create_markdown
+from .renderers.ansi import ANSIRenderer
 from .renderers.markdown import MarkdownRenderer
 from .renderers.rst import RSTRenderer
 
@@ -23,6 +24,8 @@ def _md(args: argparse.Namespace) -> "Markdown":
         renderer: "BaseRenderer" = RSTRenderer()
     elif args.renderer == "markdown":
         renderer = MarkdownRenderer()
+    elif args.renderer == "ansi":
+        renderer = ANSIRenderer(color=not args.no_color)
     else:
         renderer = args.renderer
     return create_markdown(
@@ -103,6 +106,11 @@ def cli() -> None:
         help="specify the output renderer",
     )
     parser.add_argument("--version", action="version", version="mistune " + version)
+    parser.add_argument(
+        "--no-color",
+        action="store_true",
+        help="disable ANSI colours (only affects the ansi renderer)",
+    )
     args = parser.parse_args()
 
     message = args.message

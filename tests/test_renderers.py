@@ -368,6 +368,21 @@ class TestMarkdownRendererPlugins(TestCase):
         md = create_markdown(renderer=MarkdownRenderer(), plugins=["task_lists"])
         self.assertEqual(md("- [x] a task"), "- [x] a task\n")
 
+    def test_task_list_continuation_blocks(self):
+        md = create_markdown(renderer=MarkdownRenderer(), plugins=["task_lists"])
+        rst = create_markdown(renderer=RSTRenderer(), plugins=["task_lists"])
+        to_html = create_markdown(plugins=["task_lists"])
+        for source in (
+            "- [ ] parent\n  - child\n",
+            "10. [x] parent\n    - child\n",
+            "- [x] parent\n\n  second paragraph\n",
+        ):
+            with self.subTest(source=source):
+                result = md(source)
+                self.assertEqual(to_html(result), to_html(source))
+                self.assertEqual(result, source)
+                self.assertEqual(rst(source), source)
+
     def test_table_markdown(self):
         md = create_markdown(renderer=MarkdownRenderer(), plugins=["table"])
         result = md("| A | B |\n|---|---|\n| 1 | 2 |\n")

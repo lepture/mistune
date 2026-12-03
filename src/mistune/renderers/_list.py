@@ -47,7 +47,8 @@ def render_list_item(
     # Markdown normalizes line endings to LF; other separators are content.
     lines = text.removesuffix("\n").split("\n")
     text = (lines[0] if lines else "") + "\n"
-    prefix = " " * len(leading)
+    # A task checkbox is first-line content, not part of the list indentation.
+    prefix = " " * len(parent["leading"])
     for line in lines[1:]:
         if line:
             text += prefix + line + "\n"

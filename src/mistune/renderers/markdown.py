@@ -9,6 +9,7 @@ from ._list import render_list, render_list_item
 fenced_re = re.compile(r"^ {0,3}([`~]+)", re.M)
 _backtick_run_re = re.compile(r"`+")
 _literal_inline_markers_re = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]+);|([\\`<!&])")
+_abbr_ampersand_re = re.compile(r"\\&(?!#[0-9]+;|#[xX][0-9a-fA-F]+;|[a-zA-Z][a-zA-Z0-9]*;)")
 
 #: leading markers that would be parsed as a new block (list, heading, block
 #: quote) if they appear unescaped at the start of a line.
@@ -43,6 +44,8 @@ class MarkdownRenderer(BaseRenderer):
             if title:
                 text += ' "' + _escape_title(title) + '"'
             yield text
+        for key, definition in state.env.get("ref_abbrs", {}).items():
+            yield "*[" + key + "]: " + definition
 
     def render_children(self, token: Dict[str, Any], state: BlockState) -> str:
         children = token["children"]
@@ -79,6 +82,12 @@ class MarkdownRenderer(BaseRenderer):
 
     def insert(self, token: Dict[str, Any], state: BlockState) -> str:
         return "^^" + self.render_children(token, state) + "^^"
+
+    def abbr(self, token: Dict[str, Any], state: BlockState) -> str:
+        # The expansion is written back as a `*[label]: title` definition.
+        # A label such as "R&D" must stay matchable on re-parse, and "\&"
+        # splits the text, so keep an "&" that cannot start an entity.
+        return _abbr_ampersand_re.sub("&", self.render_children(token, state))
 
     def link(self, token: Dict[str, Any], state: BlockState) -> str:
         label = cast(str, token.get("label"))

@@ -164,3 +164,28 @@ a caption with **emphasis** text
 </div>
 </figure>
 ````````````````````````````````
+
+## content without blocks
+
+```````````````````````````````` example
+~~~{figure} picture.png
+[ref]: https://example.com
+~~~
+.
+<figure class="figure">
+<div class="block-image"><img src="picture.png" /></div>
+</figure>
+````````````````````````````````
+
+```````````````````````````````` example
+~~~{figure} picture.png
+[ref]: https://example.com
+
+a caption with a [link][ref]
+~~~
+.
+<figure class="figure">
+<div class="block-image"><img src="picture.png" /></div>
+<figcaption>a caption with a <a href="https://example.com">link</a></figcaption>
+</figure>
+````````````````````````````````

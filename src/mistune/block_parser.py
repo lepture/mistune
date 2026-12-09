@@ -55,7 +55,7 @@ class BlockParser(Parser[BlockState]):
     SPECIFICATION = {
         "blank_line": r"(^[ \t\v\f]*\n)+",
         "atx_heading": r"^ {0,3}(?P<atx_1>#{1,6})(?!#+)(?P<atx_2>[ \t]*|[ \t]+.*?)$",
-        "setex_heading": r"^ {0,3}(?P<setext_1>=|-){1,}[ \t]*$",
+        "setex_heading": r"^ {0,3}(?P<setext_1>=+|-+)[ \t]*$",
         "fenced_code": (
             r"^(?P<fenced_1> {0,3})(?P<fenced_2>`{3,}|~{3,})"
             r"[ \t]*(?P<fenced_3>.*?)$"
@@ -211,7 +211,7 @@ class BlockParser(Parser[BlockState]):
 
         last_token = state.last_token()
         if last_token and last_token["type"] == "paragraph":
-            level = 1 if m.group("setext_1") == "=" else 2
+            level = 1 if m.group("setext_1")[0] == "=" else 2
             last_token["type"] = "heading"
             last_token["style"] = "setext"
             last_token["attrs"] = {"level": level}

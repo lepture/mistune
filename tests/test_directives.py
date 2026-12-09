@@ -124,3 +124,17 @@ class TestImageDirectiveSrc(BaseTestCase):
     def test_target_still_filtered(self):
         html = self.md(".. image:: cat.png\n   :target: javascript:alert")
         self.assertNotIn("javascript:alert", html)
+
+
+class TestDirectivesWithAstRenderer(BaseTestCase):
+    def test_rst_directives(self):
+        md = create_markdown(renderer="ast", plugins=[RSTDirective([Admonition(), Image(), Figure()])])
+        tokens = md(".. note:: Title\n\n   body\n\n.. image:: a.png\n\n.. figure:: b.png\n\n   caption\n")
+        types = [tok["type"] for tok in tokens if tok["type"] != "blank_line"]
+        self.assertEqual(types, ["admonition", "block_image", "figure"])
+
+    def test_fenced_directives(self):
+        md = create_markdown(renderer=None, plugins=[FencedDirective([Admonition(), Image(), Figure()])])
+        tokens = md("```{note}\nbody\n```\n\n```{image} a.png\n```\n\n```{figure} b.png\ncaption\n```\n")
+        types = [tok["type"] for tok in tokens if tok["type"] != "blank_line"]
+        self.assertEqual(types, ["admonition", "block_image", "figure"])

@@ -104,6 +104,15 @@ class Figure(DirectivePlugin):
             return None
 
         tokens = list(self.parse_tokens(block, content, state))
+        # skip blank lines left by content that produces no tokens,
+        # e.g. reference definitions
+        start = 0
+        while start < len(tokens) and tokens[start]["type"] == "blank_line":
+            start += 1
+        tokens = tokens[start:]
+        if not tokens:
+            return None
+
         caption = tokens[0]
         if caption["type"] == "paragraph":
             caption["type"] = "figcaption"

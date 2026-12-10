@@ -106,8 +106,10 @@ class Figure(DirectivePlugin):
         tokens = list(self.parse_tokens(block, content, state))
         # skip blank lines left by content that produces no tokens,
         # e.g. reference definitions
-        while tokens and tokens[0]["type"] == "blank_line":
-            tokens.pop(0)
+        start = 0
+        while start < len(tokens) and tokens[start]["type"] == "blank_line":
+            start += 1
+        tokens = tokens[start:]
         if not tokens:
             return None
 

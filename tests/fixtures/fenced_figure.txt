@@ -189,3 +189,18 @@ a caption with a [link][ref]
 <figcaption>a caption with a <a href="https://example.com">link</a></figcaption>
 </figure>
 ````````````````````````````````
+
+```````````````````````````````` example
+~~~{figure} picture.png
+[a]: https://example.com/a
+
+[b]: https://example.com/b
+
+a caption with [two][a] [links][b]
+~~~
+.
+<figure class="figure">
+<div class="block-image"><img src="picture.png" /></div>
+<figcaption>a caption with <a href="https://example.com/a">two</a> <a href="https://example.com/b">links</a></figcaption>
+</figure>
+````````````````````````````````

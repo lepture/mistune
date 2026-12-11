@@ -98,6 +98,15 @@ class TestMarkdownRendererRoundTrip(TestCase):
         ):
             self.assert_round_trip(text)
 
+    def test_escaped_markers_alongside_real_emphasis(self):
+        for text in (
+            r"*real emphasis* and \*literal stars\*",
+            r"\_literal underscores\_ before **strong text**",
+            r"*real emphasis* and \*\*literal double stars\*\*",
+        ):
+            with self.subTest(text=text):
+                self.assert_round_trip(text + "\n")
+
     def test_real_emphasis_not_over_escaped(self):
         # genuine emphasis must survive untouched, and prose punctuation with
         # spaces around a "*"/"_" must not gain stray backslashes

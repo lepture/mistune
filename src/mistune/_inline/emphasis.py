@@ -89,7 +89,7 @@ def finalize_emphasis_tokens(
         if token["type"] == "text" and token.get("_emphasis", True):
             _split_text_token(token, source, source_pos, parts, delimiters)
         else:
-            parts.append(_clean_emphasis_token(token))
+            parts.append(token)
         source_pos += _emphasis_source_length(token)
 
     if _process_dense_emphasis(parts, delimiters):
@@ -370,7 +370,9 @@ def _apply_emphasis_match(
     opener_text["raw"] = opener_text["raw"][:-use_length]
     closer_text["raw"] = closer_text["raw"][use_length:]
     node_type = "strong" if use_length == 2 else "emphasis"
-    parts[opener_index + 1 : closer_index] = [{"type": node_type, "children": children}]
+    parts[opener_index + 1 : closer_index] = [
+        {"type": node_type, "children": [_clean_emphasis_token(child) for child in children]}
+    ]
 
     removed = closer_index - opener_index - 2
     if removed:
@@ -448,7 +450,9 @@ def _merge_text_tokens(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     result: List[Dict[str, Any]] = []
     chunks: List[str] = []
     for token in tokens:
-        if token["type"] == "text":
+        # Keep escaped text separate so renderers can distinguish a literal
+        # emphasis marker from neighboring plain text.
+        if token["type"] == "text" and token.get("_emphasis", True):
             raw = token["raw"]
             if not raw:
                 continue

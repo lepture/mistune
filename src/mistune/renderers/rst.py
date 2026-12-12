@@ -53,7 +53,9 @@ class RSTRenderer(BaseRenderer):
 
     def text(self, token: Dict[str, Any], state: BlockState) -> str:
         text = cast(str, token["raw"])
-        return text.replace("|", r"\|")
+        # Plain-text asterisks must not become emphasis in ReST. Escape
+        # backslashes first so a literal backslash cannot cancel the escape.
+        return text.replace("\\", r"\\").replace("|", r"\|").replace("*", r"\*")
 
     def emphasis(self, token: Dict[str, Any], state: BlockState) -> str:
         return "*" + self.render_children(token, state) + "*"

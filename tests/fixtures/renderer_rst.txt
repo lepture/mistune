@@ -272,3 +272,11 @@ hello
 
      second
 ````````````````````````````````
+
+## literal asterisks
+
+```````````````````````````````` example
+a \*literal\* and *real*
+.
+a \*literal\* and *real*
+````````````````````````````````

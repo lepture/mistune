@@ -43,7 +43,8 @@ class RSTRenderer(BaseRenderer):
         images = state.env["inline_images"]
         for index, token in enumerate(images):
             attrs = token["attrs"]
-            alt = self.render_children(token, state)
+            # A directive option is plain text, not inline ReST markup.
+            alt = "".join(_iter_plain_text(token["children"]))
             ident = self.INLINE_IMAGE_PREFIX + str(index)
             yield ".. |" + ident + "| image:: " + attrs["url"] + "\n   :alt: " + alt
 
@@ -53,7 +54,9 @@ class RSTRenderer(BaseRenderer):
 
     def text(self, token: Dict[str, Any], state: BlockState) -> str:
         text = cast(str, token["raw"])
-        return text.replace("|", r"\|")
+        # Plain-text asterisks must not become emphasis in ReST. Escape
+        # backslashes first so a literal backslash cannot cancel the escape.
+        return text.replace("\\", r"\\").replace("|", r"\|").replace("*", r"\*")
 
     def emphasis(self, token: Dict[str, Any], state: BlockState) -> str:
         return "*" + self.render_children(token, state) + "*"
@@ -160,3 +163,14 @@ class RSTRenderer(BaseRenderer):
         checked = token.get("attrs", {}).get("checked")
         marker = "[x] " if checked else "[ ] "
         return render_list_item(self, token, state, marker)
+
+
+def _iter_plain_text(tokens: Iterable[Dict[str, Any]]) -> Iterable[str]:
+    for token in tokens:
+        kind = token["type"]
+        if kind in ("text", "codespan"):
+            yield " ".join(cast(str, token["raw"]).splitlines())
+        elif kind in ("linebreak", "softbreak"):
+            yield " "
+        elif "children" in token:
+            yield from _iter_plain_text(token["children"])

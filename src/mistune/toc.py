@@ -17,6 +17,21 @@ _HTML_ATTRIBUTE_RE = re.compile(
 )
 
 
+def _is_html_attribute_value_start(source: str, start: int, end: int) -> bool:
+    whitespace = " \t\r\n\f"
+    while end > start and source[end - 1] in whitespace:
+        end -= 1
+    if end == start or source[end - 1] != "=":
+        return False
+    end -= 1
+    while end > start and source[end - 1] in whitespace:
+        end -= 1
+    name_end = end
+    while end > start and source[end - 1] not in whitespace + "\"'/=<>":
+        end -= 1
+    return end < name_end and end > start and source[end - 1] in whitespace
+
+
 def _iter_html_tags(source: str) -> Iterator[str]:
     pos = 0
     while pos < len(source):
@@ -33,7 +48,7 @@ def _iter_html_tags(source: str) -> Iterator[str]:
             if quote:
                 if char == quote:
                     quote = ""
-            elif char in "\"'":
+            elif char in "\"'" and _is_html_attribute_value_start(source, start + 1, pos - 1):
                 quote = char
             elif char == ">":
                 yield source[start:pos]

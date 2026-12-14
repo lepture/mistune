@@ -58,6 +58,46 @@ class TestTocHtmlIds(TestCase):
                 self.assertEqual(state.env["toc_items"], [(1, "toc_1_1", "Heading")])
                 self.assertIn('href="#toc_1_1"', render_toc_ul(state.env["toc_items"]))
 
+    def test_quotes_outside_attribute_values_do_not_hide_later_ids(self):
+        for prefix in (
+            "See <https://example.org/O'Reilly>.",
+            'See <https://example.org/O"Reilly>.',
+            "See <https://example.org/?q='Reilly>.",
+            "<word'apostrophe in text",
+            "<div class=O'Reilly>Intro</div>",
+        ):
+            for directive, marker in (
+                (None, ""),
+                (FencedDirective, "```{toc}\n```"),
+                (RSTDirective, ".. toc::"),
+            ):
+                with self.subTest(prefix=prefix, directive=directive):
+                    plugins = [directive([TableOfContents()])] if directive else []
+                    md = create_markdown(escape=False, plugins=plugins)
+                    if directive is None:
+                        add_toc_hook(md)
+                    source = prefix + "\n\n<div id=toc_1>Intro</div>\n\n" + marker + "\n\n# Heading"
+                    html, state = md.parse(source)
+                    self.assertIn('<h1 id="toc_1_1">Heading</h1>', html)
+                    if directive is None:
+                        self.assertEqual(state.env["toc_items"], [(1, "toc_1_1", "Heading")])
+                    else:
+                        self.assertIn('href="#toc_1_1"', html)
+
+    def test_attribute_value_quotes_still_hide_tag_delimiters(self):
+        for attribute in (
+            'title="O\'Reilly > <span id=toc_1>"',
+            "title='Say \"hello\" > <span id=toc_1>'",
+            'data-é \t=\f"<span id=toc_1>"',
+        ):
+            with self.subTest(attribute=attribute):
+                md = create_markdown(escape=False)
+                add_toc_hook(md)
+                html, state = md.parse("<div " + attribute + " id=toc_2>Intro</div>\n\n# Heading\n\n# Next")
+                self.assertIn('<h1 id="toc_1">Heading</h1>', html)
+                self.assertIn('<h1 id="toc_2_1">Next</h1>', html)
+                self.assertEqual(state.env["toc_items"], [(1, "toc_1", "Heading"), (1, "toc_2_1", "Next")])
+
     def test_directive_reserves_mixed_quoted_and_unquoted_html_ids(self):
         for directive, marker in (
             (FencedDirective, "```{toc}\n```"),

@@ -32,7 +32,7 @@ this is inline ![alt _text_](/foo)
 this is inline |img-0|
 
 .. |img-0| image:: /foo
-   :alt: alt *text*
+   :alt: alt text
 ````````````````````````````````
 
 ```````````````````````````````` example

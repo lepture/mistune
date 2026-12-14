@@ -19,6 +19,24 @@ load_renderer(RSTRenderer())
 load_renderer(MarkdownRenderer())
 
 
+class TestRSTRendererInlineImageAlt(TestCase):
+    def test_literal_characters_in_image_alt(self):
+        render = create_markdown(renderer=RSTRenderer())
+        rst = render(r"![a*b](pic.png) and ![C:\dir](pic.png)")
+        self.assertIn(r"   :alt: a*b" + "\n", rst)
+        self.assertTrue(rst.rstrip().endswith(r"   :alt: C:\dir"))
+
+    def test_formatting_in_image_alt_is_plain_text(self):
+        render = create_markdown(renderer=RSTRenderer())
+        rst = render("See ![*hello* `x`\nworld](pic.png).")
+        self.assertTrue(rst.rstrip().endswith("   :alt: hello x world"))
+
+    def test_escaping_is_retained_in_paragraphs_and_links(self):
+        render = create_markdown(renderer=RSTRenderer())
+        rst = render(r"a*b, C:\dir and [a*b](https://example.com)")
+        self.assertEqual(rst, r"a\*b, C:\\dir and `a\*b <https://example.com>`__" + "\n")
+
+
 class TestRSTRendererLineBreaks(TestCase):
     def test_tight_list_hard_breaks(self):
         render = create_markdown(renderer=RSTRenderer())

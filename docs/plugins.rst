@@ -387,7 +387,7 @@ This input produces:
 
 .. code-block:: html
 
-    <p>function <span class="math">$f$</span></p>
+    <p>function <span class="math">\(f\)</span></p>
 
 ``mistune.html()`` does not enable this plugin by default. To enable
 the **math** plugin with your Markdown instance::
@@ -422,10 +422,10 @@ This input produces:
 
 .. code-block:: html
 
-    <p><ruby><rb>漢字</rb><rt>ㄏㄢˋㄗˋ</rt></ruby></p>
-    <p><a href="/url"><ruby><rb>漢字</rb><rt>ㄏㄢˋㄗˋ</rt></ruby></a></p>
-    <p><a href="/url"><ruby><rb>漢字</rb><rt>ㄏㄢˋㄗˋ</rt></ruby></a></p>
-    <p><ruby><rb>漢</rb><rt>ㄏㄢˋ</rt></ruby><ruby><rb>字</rb><rt>ㄗˋ</rt></ruby></p>
+    <p><ruby>漢字<rt>ㄏㄢˋㄗˋ</rt></ruby></p>
+    <p><a href="/url"><ruby>漢字<rt>ㄏㄢˋㄗˋ</rt></ruby></a></p>
+    <p><a href="/url"><ruby>漢字<rt>ㄏㄢˋㄗˋ</rt></ruby></a></p>
+    <p><ruby>漢<rt>ㄏㄢˋ</rt></ruby><ruby>字<rt>ㄗˋ</rt></ruby></p>
 
 ``mistune.html()`` does not enable this plugin by default. To enable
 the **ruby** plugin with your Markdown instance::

@@ -36,6 +36,31 @@ this is inline |img-0|
 ````````````````````````````````
 
 ```````````````````````````````` example
+[![Build](badge.svg)](https://example.org/build)
+.
+|img-0|
+
+.. |img-0| image:: badge.svg
+   :alt: Build
+   :target: https://example.org/build
+````````````````````````````````
+
+```````````````````````````````` example
+See [![Docs](book.svg)][guide] and ![Logo](logo.svg)
+
+[guide]: manual_
+.
+See |img-0| and |img-1|
+
+.. |img-0| image:: book.svg
+   :alt: Docs
+   :target: manual\_
+
+.. |img-1| image:: logo.svg
+   :alt: Logo
+````````````````````````````````
+
+```````````````````````````````` example
 this is figure
 
 ![alt _text_](/foo)

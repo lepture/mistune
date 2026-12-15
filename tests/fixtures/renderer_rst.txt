@@ -46,6 +46,20 @@ this is inline |img-0|
 ````````````````````````````````
 
 ```````````````````````````````` example
+[![Build](build.svg)](https://example.org/build)[![Docs](docs.svg)](https://example.org/docs)
+.
+|img-0|\ |img-1|
+
+.. |img-0| image:: build.svg
+   :alt: Build
+   :target: https://example.org/build
+
+.. |img-1| image:: docs.svg
+   :alt: Docs
+   :target: https://example.org/docs
+````````````````````````````````
+
+```````````````````````````````` example
 See [![Docs](book.svg)][guide] and ![Logo](logo.svg)
 
 [guide]: manual_

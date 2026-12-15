@@ -24,13 +24,21 @@ class RSTRenderer(BaseRenderer):
 
     def iter_tokens(self, tokens: Iterable[Dict[str, Any]], state: BlockState) -> Iterable[str]:
         prev = None
+        previous_image = False
         for tok in tokens:
             # ignore blank line
             if tok["type"] == "blank_line":
                 continue
             tok["prev"] = prev
             prev = tok
-            yield self.render_token(tok, state)
+            rendered = self.render_token(tok, state)
+            if rendered:
+                is_image = tok["type"] in ("image", "link") and rendered.startswith("|")
+                if previous_image and is_image:
+                    # Separate adjacent substitutions without adding visible whitespace.
+                    yield r"\ "
+                previous_image = is_image
+            yield rendered
 
     def __call__(self, tokens: Iterable[Dict[str, Any]], state: BlockState) -> str:
         state.env["inline_images"] = []
@@ -45,7 +53,14 @@ class RSTRenderer(BaseRenderer):
             attrs = token["attrs"]
             alt = self.render_children(token, state)
             ident = self.INLINE_IMAGE_PREFIX + str(index)
-            yield ".. |" + ident + "| image:: " + attrs["url"] + "\n   :alt: " + alt
+            directive = ".. |" + ident + "| image:: " + attrs["url"] + "\n   :alt: " + alt
+            target = attrs.get("target")
+            if target:
+                # A trailing underscore can turn a relative URL into an indirect reference.
+                if target.endswith("_"):
+                    target = target[:-1] + r"\_"
+                directive += "\n   :target: " + target
+            yield directive
 
     def render_children(self, token: Dict[str, Any], state: BlockState) -> str:
         children = token["children"]
@@ -63,6 +78,11 @@ class RSTRenderer(BaseRenderer):
 
     def link(self, token: Dict[str, Any], state: BlockState) -> str:
         attrs = token["attrs"]
+        children = token["children"]
+        if len(children) == 1 and children[0]["type"] == "image":
+            # ReST does not expand substitutions inside hyperlink text.
+            image = children[0]
+            return self.image({**image, "attrs": {**image["attrs"], "target": attrs["url"]}}, state)
         text = self.render_children(token, state)
         return "`" + text + " <" + cast(str, attrs["url"]) + ">`__"
 

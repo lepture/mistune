@@ -24,13 +24,21 @@ class RSTRenderer(BaseRenderer):
 
     def iter_tokens(self, tokens: Iterable[Dict[str, Any]], state: BlockState) -> Iterable[str]:
         prev = None
+        previous_image = False
         for tok in tokens:
             # ignore blank line
             if tok["type"] == "blank_line":
                 continue
             tok["prev"] = prev
             prev = tok
-            yield self.render_token(tok, state)
+            rendered = self.render_token(tok, state)
+            if rendered:
+                is_image = tok["type"] in ("image", "link") and rendered.startswith("|")
+                if previous_image and is_image:
+                    # Separate adjacent substitutions without adding visible whitespace.
+                    yield r"\ "
+                previous_image = is_image
+            yield rendered
 
     def __call__(self, tokens: Iterable[Dict[str, Any]], state: BlockState) -> str:
         state.env["inline_images"] = []

@@ -45,7 +45,14 @@ class RSTRenderer(BaseRenderer):
             attrs = token["attrs"]
             alt = self.render_children(token, state)
             ident = self.INLINE_IMAGE_PREFIX + str(index)
-            yield ".. |" + ident + "| image:: " + attrs["url"] + "\n   :alt: " + alt
+            directive = ".. |" + ident + "| image:: " + attrs["url"] + "\n   :alt: " + alt
+            target = attrs.get("target")
+            if target:
+                # A trailing underscore can turn a relative URL into an indirect reference.
+                if target.endswith("_"):
+                    target = target[:-1] + r"\_"
+                directive += "\n   :target: " + target
+            yield directive
 
     def render_children(self, token: Dict[str, Any], state: BlockState) -> str:
         children = token["children"]
@@ -63,6 +70,11 @@ class RSTRenderer(BaseRenderer):
 
     def link(self, token: Dict[str, Any], state: BlockState) -> str:
         attrs = token["attrs"]
+        children = token["children"]
+        if len(children) == 1 and children[0]["type"] == "image":
+            # ReST does not expand substitutions inside hyperlink text.
+            image = children[0]
+            return self.image({**image, "attrs": {**image["attrs"], "target": attrs["url"]}}, state)
         text = self.render_children(token, state)
         return "`" + text + " <" + cast(str, attrs["url"]) + ">`__"
 

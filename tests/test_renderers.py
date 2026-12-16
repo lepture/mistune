@@ -179,6 +179,11 @@ class TestMarkdownRendererRoundTrip(TestCase):
         ):
             self.assert_round_trip(text)
 
+    def test_empty_inline_destination_with_title(self):
+        for text in ('[text](<> "title")\n', '![alt](<> "title")\n'):
+            with self.subTest(text=text):
+                self.assert_round_trip(text)
+
     def test_empty_reference_link_destination(self):
         for reference in ("[text][r]", "[r][]", "[r]"):
             for title in ("", ' "title"', " 'say \"hi\"'"):

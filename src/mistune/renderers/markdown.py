@@ -96,7 +96,7 @@ class MarkdownRenderer(BaseRenderer):
             return "<" + text + ">"
 
         out += "("
-        if "(" in url or ")" in url:
+        if (not url and title) or "(" in url or ")" in url:
             out += "<" + url + ">"
         else:
             out += url

@@ -65,10 +65,20 @@ class MarkdownRenderer(BaseRenderer):
         return _literal_inline_markers_re.sub(lambda m: "\\" + m[1] if m[1] else m[0], raw)
 
     def emphasis(self, token: Dict[str, Any], state: BlockState) -> str:
-        return "*" + self.render_children(token, state) + "*"
+        return self._render_emphasis(token, state, "*")
 
     def strong(self, token: Dict[str, Any], state: BlockState) -> str:
-        return "**" + self.render_children(token, state) + "**"
+        return self._render_emphasis(token, state, "**")
+
+    def _render_emphasis(self, token: Dict[str, Any], state: BlockState, marker: str) -> str:
+        text = self.render_children(token, state)
+        if text.startswith("*") and text.endswith("*"):
+            # Consumed delimiters can leave empty text tokens on either side.
+            children = [c for c in token["children"] if c["type"] != "text" or c["raw"]]
+            # More stars around *x* would turn it into strong or reverse the nesting.
+            if len(children) == 1 and children[0]["type"] == "emphasis":
+                marker = "_" * len(marker)
+        return marker + text + marker
 
     # Inline formatting plugins (strikethrough, mark, insert)
     def strikethrough(self, token: Dict[str, Any], state: BlockState) -> str:

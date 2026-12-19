@@ -112,6 +112,18 @@ class TestMarkdownRendererRoundTrip(TestCase):
         ):
             self.assert_round_trip(text)
 
+    def test_nested_emphasis(self):
+        for text in (
+            "*_foo_*\n",  # CommonMark 460
+            "_*foo*_\n",  # CommonMark 462
+            "**_foo_**\n",
+            "__*foo*__\n",
+            "*_*foo*_*\n",
+            "*__foo__*\n",
+        ):
+            with self.subTest(text=text):
+                self.assert_round_trip(text)
+
     def test_codespan_containing_backticks(self):
         # the delimiter must grow past any backtick run inside the code span,
         # and pad away a leading/trailing backtick, or the re-parse breaks

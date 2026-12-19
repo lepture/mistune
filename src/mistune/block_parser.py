@@ -395,11 +395,11 @@ class BlockParser(Parser[BlockState]):
 
         # rule 2
         if marker == "<!--":
-            return _parse_html_to_end(state, "-->", m.end())
+            return _parse_html_to_end(state, "-->", m.start())
 
         # rule 3
         if marker == "<?":
-            return _parse_html_to_end(state, "?>", m.end())
+            return _parse_html_to_end(state, "?>", m.start())
 
         # rule 5
         if marker == "<![CDATA[":

@@ -31,4 +31,36 @@ class TestCommonMark(BaseTestCase):
                 self.assertEqual(escaped_markdown(text), escaped_html)
 
 
+    def test_commonmark_0312_block_html_overlapping_closers(self):
+        cases = [
+            (
+                "<!-->\n\n# Title\n\nSome *text*.\n",
+                "<!-->\n\n<h1>Title</h1>\n<p>Some <em>text</em>.</p>\n",
+            ),
+            (
+                "<!--->\n\n# Title\n\nSome *text*.\n",
+                "<!--->\n\n<h1>Title</h1>\n<p>Some <em>text</em>.</p>\n",
+            ),
+            (
+                "<?>\n\n# Title\n\nSome *text*.\n",
+                "<?>\n\n<h1>Title</h1>\n<p>Some <em>text</em>.</p>\n",
+            ),
+            (
+                "   <!-->\n\n# Title\n",
+                "   <!-->\n\n<h1>Title</h1>\n",
+            ),
+            (
+                "<!--> trailing\n# Title\n",
+                "<!--> trailing\n\n<h1>Title</h1>\n",
+            ),
+            (
+                "<!-- multi\nline -->\n# Title\n",
+                "<!-- multi\nline -->\n\n<h1>Title</h1>\n",
+            ),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertEqual(self.markdown(text), expected)
+
+
 TestCommonMark.load_fixtures("commonmark.json")

@@ -96,15 +96,17 @@ attribute-escaped result.
 Available methods
 ~~~~~~~~~~~~~~~~~
 
-This list shows the renderer methods for ``HTMLRenderer``. It also includes
-methods from plugins:
+This list shows the methods of ``HTMLRenderer`` and its plugins. When
+calling the base renderer by keyword, use the parameter names shown here.
+For example, ``HTMLRenderer().image(text='Map', url='map.png')`` returns
+``<img src="map.png" alt="Map" />``.
 
 .. code-block::
 
     # inline level
     text(self, text)
     link(self, text, url, title=None)
-    image(self, alt, url, title=None)
+    image(self, text, url, title=None)
     emphasis(self, text)
     strong(self, text)
     codespan(self, text)
@@ -121,9 +123,9 @@ methods from plugins:
     block_code(self, code, info=None)
     block_quote(self, text)
     block_html(self, html)
-    block_error(self, html)
+    block_error(self, text)
     list(self, text, ordered, **attrs)
-    list_item(self, text, **attrs)
+    list_item(self, text)
 
     # provided by strikethrough plugin
     strikethrough(self, text)
@@ -134,6 +136,9 @@ methods from plugins:
     # provided by insert plugin
     insert(self, text)
 
+    # provided by superscript plugin
+    superscript(self, text)
+
     # provided by subscript plugin
     subscript(self, text)
 
@@ -143,8 +148,12 @@ methods from plugins:
     # provided by ruby plugin
     ruby(self, text, rt)
 
+    # provided by spoiler plugin
+    block_spoiler(self, text)
+    inline_spoiler(self, text)
+
     # provided by task_lists plugin
-    task_list_item(self, text, checked=False, **attrs)
+    task_list_item(self, text, checked=False)
 
     # provided by table plugin
     table(self, text)

@@ -20,3 +20,44 @@ visit <a href="/foo">https://lepture.com/</a>
 .
 <p>visit <a href="/foo">https://lepture.com/</a></p>
 ````````````````````````````````
+
+```````````````````````````````` example
+Check https://example.com/path! Really?
+.
+<p>Check <a href="https://example.com/path">https://example.com/path</a>! Really?</p>
+````````````````````````````````
+
+
+```````````````````````````````` example
+Wow https://example.com/path? Really
+.
+<p>Wow <a href="https://example.com/path">https://example.com/path</a>? Really</p>
+````````````````````````````````
+
+
+```````````````````````````````` example
+*https://example.com*
+.
+<p><em><a href="https://example.com">https://example.com</a></em></p>
+````````````````````````````````
+
+
+```````````````````````````````` example
+see https://example.com/~user and https://example.com/search?q=mistune end
+.
+<p>see <a href="https://example.com/~user">https://example.com/~user</a> and <a href="https://example.com/search?q=mistune">https://example.com/search?q=mistune</a> end</p>
+````````````````````````````````
+
+
+```````````````````````````````` example
+see https://example.com/path?! end
+.
+<p>see <a href="https://example.com/path">https://example.com/path</a>?! end</p>
+````````````````````````````````
+
+
+```````````````````````````````` example
+see https://example.com/a_b end
+.
+<p>see <a href="https://example.com/a_b">https://example.com/a_b</a> end</p>
+````````````````````````````````

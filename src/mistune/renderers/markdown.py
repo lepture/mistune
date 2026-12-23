@@ -173,6 +173,9 @@ class MarkdownRenderer(BaseRenderer):
         if not marker:
             marker = _get_fenced_marker(code)
         marker2 = cast(str, marker)
+        # A leading tilde in the info string would lengthen the opening fence.
+        if info.startswith(marker2[0]):
+            info = " " + info
         return marker2 + info + "\n" + code + marker2 + "\n\n"
 
     def block_quote(self, token: Dict[str, Any], state: BlockState) -> str:

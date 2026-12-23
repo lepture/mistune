@@ -156,6 +156,9 @@ class TestMarkdownRendererRoundTrip(TestCase):
             "<user@example.com>\n",
         )
 
+    def test_tilde_fence_with_info_starting_with_tilde(self):
+        self.assert_round_trip("~~~ ~/example.py\nprint(1)\n~~~\n\nAfter the example.\n")
+
     def test_indented_code_containing_fences(self):
         parse = create_markdown(renderer="ast")
         for indentation in range(4):

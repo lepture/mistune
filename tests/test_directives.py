@@ -124,3 +124,26 @@ class TestImageDirectiveSrc(BaseTestCase):
     def test_target_still_filtered(self):
         html = self.md(".. image:: cat.png\n   :target: javascript:alert")
         self.assertNotIn("javascript:alert", html)
+
+
+class TestIndentedFencedDirective(BaseTestCase):
+    md = create_markdown(
+        plugins=[FencedDirective([Admonition()])],
+    )
+
+    def test_indented_fence_is_a_directive(self):
+        expected = self.md("```{note} Title\n:class: x\n\nbody\n\n    code\n```\n\nafter\n")
+        for indent in (" ", "  ", "   "):
+            with self.subTest(indent=indent):
+                lines = ["```{note} Title", ":class: x", "", "body", "", "    code", "```"]
+                text = "".join(indent + line + "\n" for line in lines) + "\nafter\n"
+                self.assertEqual(self.md(text), expected)
+
+    def test_space_before_the_type(self):
+        expected = self.md("```{note}\nbody\n```\n\nafter\n")
+        for space in (" ", "  ", "\t"):
+            with self.subTest(space=space):
+                self.assertEqual(self.md("```" + space + "{note}\nbody\n```\n\nafter\n"), expected)
+
+    def test_inline_code_is_not_a_directive(self):
+        self.assertEqual(self.md("``` {note} ``` marks a note.\n"), "<p><code>{note}</code> marks a note.</p>\n")

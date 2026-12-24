@@ -124,3 +124,29 @@ class TestImageDirectiveSrc(BaseTestCase):
     def test_target_still_filtered(self):
         html = self.md(".. image:: cat.png\n   :target: javascript:alert")
         self.assertNotIn("javascript:alert", html)
+
+
+class TestNestedToc(BaseTestCase):
+    def assert_toc(self, directive, text):
+        md = create_markdown(plugins=["def_list", directive([Admonition(), TableOfContents()])])
+        html = md(text + "\n# h1\n")
+        self.assertIn('<summary>Table of Contents</summary>\n<ul>\n<li><a href="#toc_1">h1</a></li>\n</ul>', html)
+
+    def test_rst_toc_in_admonition(self):
+        self.assert_toc(RSTDirective, ".. note::\n\n   .. toc::\n")
+
+    def test_fenced_toc_in_containers(self):
+        cases = [
+            "> ```{toc}\n> ```\n",
+            "- ```{toc}\n  ```\n",
+            "````{note}\n```{toc}\n```\n````\n",
+            "Term\n: ```{toc}\n  ```\n",
+        ]
+        for text in cases:
+            with self.subTest(text=text):
+                self.assert_toc(FencedDirective, text)
+
+    def test_toc_in_footnote_is_empty(self):
+        md = create_markdown(plugins=["footnotes", FencedDirective([TableOfContents()])])
+        html = md("x[^1]\n\n[^1]: a\n\n    ```{toc}\n    ```\n\n# h1\n")
+        self.assertIn("<summary>Table of Contents</summary>\n</details>", html)

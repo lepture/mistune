@@ -1,5 +1,4 @@
 import re
-from textwrap import indent
 from typing import Any, Dict, Iterable, cast
 
 from ..core import BaseRenderer, BlockState
@@ -180,7 +179,10 @@ class MarkdownRenderer(BaseRenderer):
         # not added to a dangling empty line; stripping it back off afterwards
         # would also eat a ">" that ends the content (an autolink or HTML tag).
         text = self.render_children(token, state).rstrip("\n")
-        text = indent(text, "> ", lambda _: True)
+        # Markdown line endings are normalized to LF. textwrap.indent also
+        # splits on characters such as U+2028 that are part of the content.
+        if text:
+            text = "> " + text.replace("\n", "\n> ")
         return text + "\n\n"
 
     def block_html(self, token: Dict[str, Any], state: BlockState) -> str:

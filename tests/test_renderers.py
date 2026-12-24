@@ -270,8 +270,15 @@ class TestMarkdownRendererRoundTrip(TestCase):
         self.assertEqual(self.reformat("\n\n\n\nabc"), "\n\n\n\nabc\n")
 
 
-class TestRendererListLineEndings(TestCase):
+class TestRendererLineEndings(TestCase):
     non_line_breaks = ("\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
+
+    def test_markdown_block_quote_content(self):
+        reformat = create_markdown(renderer=MarkdownRenderer())
+        for separator in self.non_line_breaks:
+            with self.subTest(separator=repr(separator)):
+                source = f"> before{separator}after\n> `a{separator}b`\n"
+                self.assertEqual(reformat(source), source)
 
     def test_markdown_list_content(self):
         reformat = create_markdown(renderer=MarkdownRenderer())

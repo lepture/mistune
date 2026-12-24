@@ -20,6 +20,16 @@ load_renderer(MarkdownRenderer())
 
 
 class TestRSTRendererLineBreaks(TestCase):
+    def test_heading_hard_breaks(self):
+        render = create_markdown(renderer=RSTRenderer())
+        for source, title in (
+            ("First  \nSecond", "First Second"),
+            ("*First\\\nSecond*", "*First Second*"),
+            ("`<linebreak>`", "``<linebreak>``"),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(render(source + "\n==="), title + "\n" + "=" * len(title) + "\n")
+
     def test_tight_list_hard_breaks(self):
         render = create_markdown(renderer=RSTRenderer())
         for text, expected in (

@@ -76,6 +76,8 @@ class RSTRenderer(BaseRenderer):
         return "``" + cast(str, token["raw"]) + "``"
 
     def linebreak(self, token: Dict[str, Any], state: BlockState) -> str:
+        if state.env.get("_rst_heading"):
+            return " "
         return "<linebreak>"
 
     def softbreak(self, token: Dict[str, Any], state: BlockState) -> str:
@@ -105,7 +107,11 @@ class RSTRenderer(BaseRenderer):
 
     def heading(self, token: Dict[str, Any], state: BlockState) -> str:
         attrs = token["attrs"]
-        text = self.render_children(token, state)
+        state.env["_rst_heading"] = True
+        try:
+            text = self.render_children(token, state)
+        finally:
+            del state.env["_rst_heading"]
         marker = self.HEADING_MARKERS[attrs["level"]]
         return text + "\n" + marker * len(text) + "\n\n"
 

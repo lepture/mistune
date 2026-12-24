@@ -103,7 +103,9 @@ class FencedDirective(BaseDirective):
             r"\{[a-zA-Z0-9_-]+\}"
         )
 
-    def _process_directive(self, block: "BlockParser", marker: str, start: int, state: "BlockState") -> Optional[int]:
+    def _process_directive(
+        self, block: "BlockParser", marker: str, start: int, state: "BlockState", indent: int = 0
+    ) -> Optional[int]:
         mlen = len(marker)
         cursor_start = start + len(marker)
 
@@ -121,7 +123,12 @@ class FencedDirective(BaseDirective):
             text = state.src[cursor_start:]
             end_pos = state.cursor_max
 
-        m = _directive_re.match(text)
+        if indent:
+            # as for fenced code, remove the indent of the fence from each line
+            text = re.sub("^ {0,%d}" % indent, "", text, flags=re.M)
+
+        # spaces or tabs may separate the marker from "{type}"
+        m = _directive_re.match(text.lstrip(" \t"))
         if not m:
             return None
 
@@ -141,7 +148,12 @@ class FencedDirective(BaseDirective):
             return block.parse_fenced_code(m, state)
 
         marker = m.group("fenced_2")
-        return self._process_directive(block, marker, m.start(), state)
+        if marker[0] == "`" and marker in info:
+            # inline code such as ``` {note} ``` does not open a fence
+            return block.parse_fenced_code(m, state)
+
+        indent = len(m.group("fenced_1"))
+        return self._process_directive(block, marker, m.start("fenced_2"), state, indent)
 
     def __call__(self, md: "Markdown") -> None:
         super(FencedDirective, self).__call__(md)

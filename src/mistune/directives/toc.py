@@ -13,7 +13,7 @@ and "max-level" are integers >= 1 and <= 6, which define the allowed
 heading levels writers want to include in the table of contents.
 """
 
-from typing import TYPE_CHECKING, Any, Dict, Match
+from typing import TYPE_CHECKING, Any, Dict, Iterable, Iterator, Match
 
 from ..toc import _HeadingIdAllocator, normalize_toc_item, render_toc_ul
 from ._base import BaseDirective, DirectivePlugin
@@ -59,14 +59,8 @@ class TableOfContents(DirectivePlugin):
         return {"type": "toc", "text": title or "", "attrs": attrs}
 
     def toc_hook(self, md: "Markdown", state: "BlockState") -> None:
-        sections = []
-        headings = []
-
-        for tok in state.tokens:
-            if tok["type"] == "toc":
-                sections.append(tok)
-            elif tok["type"] == "heading":
-                headings.append(tok)
+        sections = list(_find_toc_tokens(state.tokens))
+        headings = [tok for tok in state.tokens if tok["type"] == "heading"]
 
         if sections:
             id_allocator = _HeadingIdAllocator(state, headings)
@@ -94,13 +88,22 @@ class TableOfContents(DirectivePlugin):
 def render_html_toc(renderer: "BaseRenderer", title: str, collapse: bool = False, **attrs: Any) -> str:
     if not title:
         title = "Table of Contents"
-    content = render_toc_ul(attrs["toc"])
+    # footnotes are parsed after the hook which collects the headings
+    content = render_toc_ul(attrs.get("toc", []))
 
     html = '<details class="toc"'
     if not collapse:
         html += " open"
     html += ">\n<summary>" + title + "</summary>\n"
     return html + content + "</details>\n"
+
+
+def _find_toc_tokens(tokens: Iterable[Dict[str, Any]]) -> Iterator[Dict[str, Any]]:
+    for tok in tokens:
+        if tok["type"] == "toc":
+            yield tok
+        elif "children" in tok:
+            yield from _find_toc_tokens(tok["children"])
 
 
 def _normalize_level(options: Dict[str, Any], name: str, default: Any) -> Any:

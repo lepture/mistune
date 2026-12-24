@@ -14,6 +14,9 @@ _literal_inline_markers_re = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z]
 #: quote) if they appear unescaped at the start of a line.
 _block_prefix_re = re.compile(r"^(\s*)(>|[-+*]|#{1,6}|\d{1,9}[.)])(\s|$)")
 
+#: lines that would become a setext heading underline or a tilde fence
+_block_line_re = re.compile(r"^(\s*)(=+\s*$|~~~)")
+
 
 class MarkdownRenderer(BaseRenderer):
     """A renderer to re-format Markdown text."""
@@ -90,7 +93,7 @@ class MarkdownRenderer(BaseRenderer):
         attrs = token["attrs"]
         url: str = attrs["url"]
         title = attrs.get("title")
-        if token["type"] == "link" and text == url and not title:
+        if token["type"] == "link" and url and text == url and not title:
             return "<" + text + ">"
         elif token["type"] == "link" and "mailto:" + text == url and not title:
             return "<" + text + ">"
@@ -250,6 +253,9 @@ def _escape_block_prefix(text: str) -> str:
 
 
 def _escape_line_prefix(line: str) -> str:
+    m = _block_line_re.match(line)
+    if m:
+        return m.group(1) + "\\" + line[m.start(2) :]
     m = _block_prefix_re.match(line)
     if not m:
         return line

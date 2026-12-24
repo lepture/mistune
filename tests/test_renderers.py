@@ -204,6 +204,16 @@ class TestMarkdownRendererRoundTrip(TestCase):
                 text = '[text][r]\n\n[r]: ' + destination + ' "title"\n'
                 self.assertEqual(self.reformat(text), text)
 
+    def test_empty_inline_link(self):
+        self.assertEqual(self.reformat("[]()\n"), "[]()\n")
+
+    def test_escaped_underline_and_fence_markers(self):
+        # escaped, these are text; unescaped they start a heading or a fence
+        for text in ("a\n\\===\n", "\\~~~\n"):
+            with self.subTest(text=text):
+                self.assertEqual(self.reformat(text), text)
+                self.assert_round_trip(text)
+
     def test_block_quote_content_ending_in_gt(self):
         # a block quote whose content ends with ">" (an autolink, an inline
         # HTML tag, or a literal ">") must keep that character; it was being

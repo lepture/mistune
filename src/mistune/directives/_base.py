@@ -51,7 +51,7 @@ class DirectiveParser(ABCMeta):
             i = line.find(":")
             k = line[:i]
             v = line[i + 1 :].strip()
-            options.append((k, v))
+            options.append((k.lower(), v))
         return options
 
 
@@ -77,7 +77,7 @@ class BaseDirective(metaclass=ABCMeta):
             Union[Dict[str, Any], List[Dict[str, Any]]],
         ],
     ) -> None:
-        self._methods[name] = fn
+        self._methods[name.lower()] = fn
 
     def parse_method(
         self, block: "BlockParser", m: Match[str], state: "BlockState"

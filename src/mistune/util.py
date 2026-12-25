@@ -31,6 +31,9 @@ def escape(s: str, quote: bool = True) -> str:
     return s
 
 
+_AUTHORITY_RE = re.compile(r"^((?:[A-Za-z][A-Za-z0-9+.-]*:)?//)([^/?#]*)")
+
+
 def escape_url(link: str) -> str:
     """Escape URL for safety."""
     safe = (
@@ -38,7 +41,16 @@ def escape_url(link: str) -> str:
         "!$&()*+,;="  # sub-delims - "'" (rfc3986)
         "%"  # leave already-encoded octets alone
     )
-    return quote(unescape(link), safe=safe)
+    link = unescape(link)
+    m = _AUTHORITY_RE.match(link)
+    if m and "[" in m.group(2):
+        # Square brackets delimit an IP-literal host (e.g. an IPv6
+        # address) in the authority; percent-encoding them breaks the
+        # URL. Brackets anywhere else (path, query, fragment) stay
+        # encoded, as the CommonMark spec examples require.
+        prefix, authority = m.groups()
+        return prefix + quote(authority, safe=safe + "[]") + quote(link[m.end() :], safe=safe)
+    return quote(link, safe=safe)
 
 
 def safe_entity(s: str) -> str:

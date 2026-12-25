@@ -88,6 +88,48 @@ remainder of a partially consumed run can still match a later delimiter.
 <p><em>foo</em>*<em>bar</em></p>
 ````````````````````````````````
 
+The opener-search cache also uses the original closer length modulo 3, so a
+partially consumed closer neither hits nor poisons another length-mod-3 bucket.
+
+```````````````````````````````` example
+****a**a****b
+.
+<p><strong><strong>a**a</strong></strong>b</p>
+````````````````````````````````
+
+```````````````````````````````` example
+a**b *c**** d***
+.
+<p>a<strong>b <em>c</em>*** d</strong>*</p>
+````````````````````````````````
+
+```````````````````````````````` example
+a*b **c***** d***
+.
+<p>a<em>b <strong>c</strong>*** d</em>**</p>
+````````````````````````````````
+
+An inner delimiter enclosed as the sole token of an emphasis span is
+deactivated so later outer closers still pair with earlier openers.
+
+```````````````````````````````` example
+*_**_**
+.
+<p><em><em>**</em></em>*</p>
+````````````````````````````````
+
+```````````````````````````````` example
+_*__*__
+.
+<p><em><em>__</em></em>_</p>
+````````````````````````````````
+
+```````````````````````````````` example
+**_****_***
+.
+<p><strong><em>****</em></strong>*</p>
+````````````````````````````````
+
 
 ## Lists
 

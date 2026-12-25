@@ -44,7 +44,7 @@ AUTO_EMAIL = (
     r"(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*>"
 )
 
-_HTML_DECLARATION_START = re.compile(r"<![A-Z]+[ \t\n\r\f]")
+_HTML_DECLARATION_START = re.compile(r"<![A-Za-z]")
 _INLINE_HTML_TAG = re.compile(r"<" + HTML_TAGNAME + HTML_ATTRIBUTES + r"\s*/?>|</" + HTML_TAGNAME + r"\s*>")
 
 

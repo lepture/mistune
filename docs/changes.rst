@@ -11,6 +11,9 @@ Unreleased
 * Require Python 3.11 or later; remove Python 3.10 support.
 * Remove the ``typing-extensions`` runtime dependency and use ``typing.Self``
   from the standard library.
+* Recognize HTML declarations that start with a lowercase letter, such as
+  ``<!doctype html>``, and inline declarations without whitespace after the
+  name, such as ``<!A>``, as CommonMark 0.31.2 does.
 
 Version 3.4.0
 -------------

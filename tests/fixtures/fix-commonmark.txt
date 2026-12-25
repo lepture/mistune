@@ -129,6 +129,32 @@ b
 ````````````````````````````````
 
 
+## HTML declarations
+
+A declaration is `<!` followed by an ASCII letter of either case, and
+the letter need not be followed by whitespace.
+
+```````````````````````````````` example
+<!docType html>
+.
+<!docType html>
+````````````````````````````````
+
+```````````````````````````````` example
+foo
+<!doctype html>
+.
+<p>foo</p>
+<!doctype html>
+````````````````````````````````
+
+```````````````````````````````` example
+x <!A> <!a b> <!doctype html>
+.
+<p>x <!A> <!a b> <!doctype html></p>
+````````````````````````````````
+
+
 ## Max depth
 
 

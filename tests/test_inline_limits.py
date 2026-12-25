@@ -170,13 +170,15 @@ def test_unclosed_inline_html_recovers_without_rescanning_the_document(marker):
     assert result.endswith('<a href="/ok">ok</a> <em>em</em> <code>code</code></p>\n')
 
 
-@pytest.mark.parametrize("html", ["<??>", "<![CDATA[]]>", "<!DOCTYPE html>", "<!-->", "<!--->", "<!-- a -- b -->"])
+@pytest.mark.parametrize(
+    "html", ["<??>", "<![CDATA[]]>", "<!DOCTYPE html>", "<!doctype html>", "<!A>", "<!-->", "<!--->", "<!-- a -- b -->"]
+)
 def test_inline_html_delimiter_boundaries(html):
     result = create_markdown(escape=False)("prefix " + html + " [ok](/ok)")
     assert result == f'<p>prefix {html} <a href="/ok">ok</a></p>\n'
 
 
-@pytest.mark.parametrize("source", ["<!A>", "<!ABC>", "<!A!>", "<!a b>"])
+@pytest.mark.parametrize("source", ["<!>", "<!1>", "<! A>", "<!-A>"])
 def test_invalid_declarations_do_not_consume_later_closing_delimiters(source):
     result = create_markdown(escape=False)("prefix " + source + " later > [ok](/ok)")
     assert "&lt;!" in result

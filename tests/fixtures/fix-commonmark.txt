@@ -129,6 +129,30 @@ b
 ````````````````````````````````
 
 
+## Entities
+
+Only complete HTML5 entity names are entity references, even when a
+prefix of the name is a legacy entity such as `&para`.
+
+```````````````````````````````` example
+&parag; &notit; &para;
+.
+<p>&amp;parag; &amp;notit; ¶</p>
+````````````````````````````````
+
+```````````````````````````````` example
+[a](/url?x&notit;y "&notit;")
+
+``` &notit;
+x
+```
+.
+<p><a href="/url?x&amp;notit;y" title="&amp;notit;">a</a></p>
+<pre><code class="language-&amp;notit;">x
+</code></pre>
+````````````````````````````````
+
+
 ## Max depth
 
 

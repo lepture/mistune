@@ -1,5 +1,6 @@
 import html
 import re
+from html.entities import html5
 from typing import Callable, Match, cast
 from urllib.parse import quote
 
@@ -59,14 +60,25 @@ _charref_re = re.compile(
 )
 
 
+def _replace_entity(m: Match[str]) -> str:
+    name = m.group(1)
+    if name[0] == "#":
+        return _replace_charref(m)
+    # ``html._replace_charref`` falls back to the longest legacy entity
+    # prefix (e.g. ``&parag;`` -> ``¶g;``); CommonMark only accepts
+    # complete HTML5 entity names
+    return html5.get(name, m.group(0))
+
+
 def unescape(s: str) -> str:
     """
     Copy from `html.unescape`, but `_charref` is different. CommonMark
-    does not accept entity references without a trailing semicolon
+    does not accept entity references without a trailing semicolon, nor
+    names that are not HTML5 entities
     """
     if "&" not in s:
         return s
-    return _charref_re.sub(_replace_charref, s)
+    return _charref_re.sub(_replace_entity, s)
 
 
 _striptags_re = re.compile(r"(<!--.*?-->|<[^>]*>)")

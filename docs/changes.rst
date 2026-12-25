@@ -11,6 +11,8 @@ Unreleased
 * Require Python 3.11 or later; remove Python 3.10 support.
 * Remove the ``typing-extensions`` runtime dependency and use ``typing.Self``
   from the standard library.
+* Do not decode entity references whose name is not an HTML5 entity name,
+  such as ``&parag;``, which was rendered as ``¶g;``.
 
 Version 3.4.0
 -------------

@@ -260,7 +260,7 @@ def _process_emphasis_delimiters(
             closer_pos += 1
             continue
 
-        opener_key = (closer.marker, closer.length % 3, closer.can_open)
+        opener_key = (closer.marker, closer.orig_length % 3, closer.can_open)
         opener_bottom = openers_bottom.get(opener_key, 0)
         match = _find_emphasis_opener(delimiters, closer_pos, closer, opener_bottom)
         if match is None:
@@ -372,9 +372,9 @@ def _apply_emphasis_match(
     node_type = "strong" if use_length == 2 else "emphasis"
     parts[opener_index + 1 : closer_index] = [{"type": node_type, "children": children}]
 
+    index_map.deactivate_range(delimiters, opener_pos + 1, closer_pos)
     removed = closer_index - opener_index - 2
     if removed:
-        index_map.deactivate_range(delimiters, opener_pos + 1, closer_pos)
         index_map.collapse(closer, removed)
 
     opener.length -= use_length

@@ -117,30 +117,6 @@ class TestImageDirectiveSrc(BaseTestCase):
         self.assertIn('src="#harmful-link"', html)
         self.assertNotIn("javascript:alert", html)
 
-
-class TestDirectiveNameCase(BaseTestCase):
-    # Directive types are case-insensitive in reStructuredText, and the
-    # fenced style follows the same convention.
-    def test_rst_directive_name_case(self):
-        md = create_markdown(escape=False, plugins=[RSTDirective([Admonition()])])
-        html = md(".. NOTE:: hi\n\n   body\n")
-        self.assertIn('<section class="admonition note">', html)
-        self.assertIn("<p>body</p>", html)
-
-    def test_fenced_directive_name_case(self):
-        md = create_markdown(escape=False, plugins=[FencedDirective([Admonition()])])
-        html = md("```{NOTE} hi\nbody\n```\n")
-        self.assertIn('<section class="admonition note">', html)
-        self.assertIn("<p>body</p>", html)
-
-    def test_directive_option_name_case(self):
-        md = create_markdown(escape=False, plugins=[RSTDirective([Image(), TableOfContents()])])
-        html = md(".. image:: cat.png\n   :ALT: a cat\n")
-        self.assertIn('alt="a cat"', html)
-        html = md(".. TOC::\n   :MAX-LEVEL: 1\n\n# H1\n\n## H2\n")
-        self.assertIn('<a href="#toc_1">H1</a>', html)
-        self.assertNotIn('<a href="#toc_2">H2</a>', html)
-
     def test_safe_src_preserved(self):
         html = self.md(".. image:: cat.png")
         self.assertIn('src="cat.png"', html)

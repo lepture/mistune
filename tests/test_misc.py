@@ -178,6 +178,27 @@ class TestMiscCases(TestCase):
         expected = '<p><a href="/foo">link</a></p>'
         self.assertEqual(result.strip(), expected)
 
+    def test_ipv6_literal_host_brackets_are_not_encoded(self):
+        # Brackets delimiting an IPv6 literal in the authority must stay
+        # literal or the URL no longer resolves; brackets in the path or
+        # query stay percent-encoded (CommonMark spec examples).
+        cases = {
+            "[x](http://[::1]:8080/p)": '<p><a href="http://[::1]:8080/p">x</a></p>',
+            "[x](http://[2001:db8::1]/p?q=1)": '<p><a href="http://[2001:db8::1]/p?q=1">x</a></p>',
+            "<http://[::1]/p>": '<p><a href="http://[::1]/p">http://[::1]/p</a></p>',
+            "![i](http://[::1]/i.png)": '<p><img src="http://[::1]/i.png" alt="i" /></p>',
+            "[x]\n\n[x]: http://[::1]/p": '<p><a href="http://[::1]/p">x</a></p>',
+            "[x](http://example.com/?search=][ref])": (
+                '<p><a href="http://example.com/?search=%5D%5Bref%5D">x</a></p>'
+            ),
+            "[x](/path/[id])": '<p><a href="/path/%5Bid%5D">x</a></p>',
+        }
+        for text, html in cases.items():
+            self.assertEqual(mistune.html(text).strip(), html, text)
+
+        md = mistune.create_markdown(plugins=["url"])
+        self.assertIn('href="http://[::1]/p"', md("visit http://[::1]/p end"))
+
     def test_link_bracket_cache_cases(self):
         cases = {
             "[[a]](/url)": '<p><a href="/url">[a]</a></p>',

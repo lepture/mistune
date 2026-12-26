@@ -31,6 +31,9 @@ def parse_inline_footnote(inline: "InlineParser", m: Match[str], state: "InlineS
     key = unikey(m.group("footnote_key"))
     ref = state.env.get("ref_footnotes")
     if ref and key in ref:
+        # Heading previews run before the document's inline pass.
+        if state.env.get("in_toc"):
+            return m.end()
         notes = state.env.get("footnotes")
         if not notes:
             notes = []

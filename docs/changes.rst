@@ -11,6 +11,9 @@ Unreleased
 * Require Python 3.11 or later; remove Python 3.10 support.
 * Remove the ``typing-extensions`` runtime dependency and use ``typing.Self``
   from the standard library.
+* End ``<pre>``, ``<script>``, ``<style>`` and ``<textarea>`` HTML blocks at
+  any of the four end tags, matched case-insensitively, as CommonMark 0.31.2
+  does.
 
 Version 3.4.0
 -------------

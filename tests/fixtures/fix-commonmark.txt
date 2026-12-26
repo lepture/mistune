@@ -129,6 +129,55 @@ b
 ````````````````````````````````
 
 
+## HTML block tag names
+
+The tag names that start an HTML block of type 6 follow CommonMark
+0.31.2: `search` is one of them, while `meta` and `source` are not, so
+those two cannot interrupt a paragraph.
+
+```````````````````````````````` example
+foo
+<search>
+bar
+.
+<p>foo</p>
+<search>
+bar
+````````````````````````````````
+
+```````````````````````````````` example
+City:
+<span itemprop="contentLocation" itemscope itemtype="https://schema.org/City">
+  <meta itemprop="name" content="Springfield">
+</span>
+.
+<p>City:
+<span itemprop="contentLocation" itemscope itemtype="https://schema.org/City">
+<meta itemprop="name" content="Springfield">
+</span></p>
+````````````````````````````````
+
+```````````````````````````````` example
+<video>
+foo
+<source src="movie.mp4" type="video/mp4">
+</video>
+.
+<video>
+foo
+<source src="movie.mp4" type="video/mp4">
+</video>
+````````````````````````````````
+
+```````````````````````````````` example
+foo
+<source src="movie.mp4">
+.
+<p>foo
+<source src="movie.mp4"></p>
+````````````````````````````````
+
+
 ## Max depth
 
 

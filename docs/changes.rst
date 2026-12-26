@@ -11,6 +11,9 @@ Unreleased
 * Require Python 3.11 or later; remove Python 3.10 support.
 * Remove the ``typing-extensions`` runtime dependency and use ``typing.Self``
   from the standard library.
+* Use the CommonMark 0.31.2 list of HTML block tag names: ``<search>`` now
+  starts an HTML block, and ``<meta>`` and ``<source>`` no longer interrupt a
+  paragraph.
 
 Version 3.4.0
 -------------

@@ -39,7 +39,7 @@ class BlockParser(Parser[BlockState]):
         r"</?" + HTML_TAGNAME + r"|"
         r"<!--|"  # comment
         r"<\?|"  # script
-        r"<![A-Z]|"
+        r"<![A-Za-z]|"
         r"<!\[CDATA\[)"
     )
 
@@ -48,7 +48,7 @@ class BlockParser(Parser[BlockState]):
         r"(?:</?" + _BLOCK_TAGS_PATTERN + r"(?:[ \t]+|\n|$))"
         r"|<!--"  # comment
         r"|<\?"  # script
-        r"|<![A-Z]"
+        r"|<![A-Za-z]"
         r"|<!\[CDATA\[)"
     )
 

@@ -421,7 +421,7 @@ class BlockParser(Parser[BlockState]):
             # rule 1
             if open_tag in PRE_TAGS:
                 end_tag = "</" + open_tag + ">"
-                return _parse_html_to_end(state, end_tag, m.end())
+                return _parse_html_to_end(state, end_tag, m.end(), case_insensitive=True)
             # rule 6
             if open_tag in BLOCK_TAGS:
                 return _parse_html_to_newline(state, self.BLANK_LINE)
@@ -522,8 +522,17 @@ class BlockParser(Parser[BlockState]):
         return True
 
 
-def _parse_html_to_end(state: BlockState, end_marker: str, start_pos: int) -> int:
-    marker_pos = state.src.find(end_marker, start_pos)
+def _parse_html_to_end(
+    state: BlockState,
+    end_marker: str,
+    start_pos: int,
+    case_insensitive: bool = False,
+) -> int:
+    if case_insensitive:
+        m = re.compile(re.escape(end_marker), re.IGNORECASE | re.ASCII).search(state.src, start_pos)
+        marker_pos = m.start() if m else -1
+    else:
+        marker_pos = state.src.find(end_marker, start_pos)
     if marker_pos == -1:
         text = state.src[state.cursor :]
         end_pos = state.cursor_max

@@ -93,7 +93,9 @@ class _HeadingIdAllocator:
 
 def normalize_toc_item(md: "Markdown", token: Dict[str, Any], parent: Optional[Any] = None) -> Tuple[int, str, str]:
     text = token["text"]
-    tokens = md.inline(text, parent.env if parent else {})
+    env = dict(parent.env) if parent else {}
+    env["in_toc"] = True
+    tokens = md.inline(text, env)
     assert md.renderer is not None
     html = md.renderer(tokens, BlockState())
     text = striptags(html)

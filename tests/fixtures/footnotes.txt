@@ -35,7 +35,8 @@ multiple lines [^1]
      five
 .
 <p>multiple lines <sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup></p>
-<pre><code> five</code></pre>
+<pre><code> five
+</code></pre>
 <section class="footnotes">
 <ol>
 <li id="fn-1"><p>foo</p>

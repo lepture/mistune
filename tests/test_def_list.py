@@ -29,7 +29,7 @@ def test_indented_definition_preserves_continuation_blocks(md):
     source = "Term\n   : definition\n    continuation\n\n        code\n\nparagraph\n"
     assert md(source) == (
         "<dl>\n<dt>Term</dt>\n<dd><p>definition\ncontinuation</p>\n"
-        "<pre><code>code</code></pre>\n</dd>\n</dl>\n<p>paragraph</p>\n"
+        "<pre><code>code\n</code></pre>\n</dd>\n</dl>\n<p>paragraph</p>\n"
     )
 
 

@@ -127,7 +127,7 @@ class RSTRenderer(BaseRenderer):
             lang = info.split()[0]
             return ".. code:: " + lang + "\n\n" + code + "\n"
         else:
-            return "::\n\n" + code + "\n\n"
+            return "::\n\n" + code.rstrip("\n") + "\n\n"
 
     def block_quote(self, token: Dict[str, Any], state: BlockState) -> str:
         text = indent(self.render_children(token, state), "   ")

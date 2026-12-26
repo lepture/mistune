@@ -107,7 +107,7 @@ class TestMiscCases(TestCase):
 
     def test_list_tab_continuation_columns(self):
         result = mistune.html("-\t\tfoo\n")
-        expected = "<ul>\n<li><pre><code>  foo</code></pre>\n</li>\n</ul>"
+        expected = "<ul>\n<li><pre><code>  foo\n</code></pre>\n</li>\n</ul>"
         self.assertEqual(result.strip(), expected)
 
     def test_deeply_indented_list_does_not_scale_quadratically(self):

@@ -31,7 +31,8 @@ Test with code block.
 .
 <section class="admonition note">
 <p class="admonition-title">Note</p>
-<pre><code>print()</code></pre>
+<pre><code>print()
+</code></pre>
 </section>
 ````````````````````````````````
 

@@ -134,7 +134,7 @@ class BlockParser(Parser[BlockState]):
             code = state.get_text(end_pos)
         code = expand_leading_tab(code)
         code = _INDENT_CODE_TRIM.sub("", code)
-        code = code.strip("\n")
+        code = code.strip("\n") + "\n"
         state.append_token({"type": "block_code", "raw": code, "style": "indent"})
         return end_pos
 
@@ -495,7 +495,7 @@ class BlockParser(Parser[BlockState]):
         code = state.get_text(end_pos)
         code = expand_leading_tab(code)
         code = _INDENT_CODE_TRIM.sub("", code)
-        code = code.strip("\n")
+        code = code.strip("\n") + "\n"
         state.append_token({"type": "block_code", "raw": code, "style": "indent"})
         return end_pos
 

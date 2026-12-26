@@ -30,5 +30,27 @@ class TestCommonMark(BaseTestCase):
                 self.assertEqual(self.markdown(text), raw_html)
                 self.assertEqual(escaped_markdown(text), escaped_html)
 
+    def test_indented_code_block_ends_with_newline(self):
+        # The shared normalize_html() hides the newline before </code>, so
+        # these spec examples are compared exactly.
+        cases = [
+            # Example 107
+            (
+                "    a simple\n      indented code block\n",
+                "<pre><code>a simple\n  indented code block\n</code></pre>\n",
+            ),
+            # Example 114
+            ("    foo\nbar\n", "<pre><code>foo\n</code></pre>\n<p>bar</p>\n"),
+            # Example 117
+            ("\n    \n    foo\n    \n\n", "<pre><code>foo\n</code></pre>\n"),
+            # Example 1
+            ("\tfoo\tbaz\t\tbim\n", "<pre><code>foo\tbaz\t\tbim\n</code></pre>\n"),
+            # Example 107 without a final newline in the source
+            ("    foo", "<pre><code>foo\n</code></pre>\n"),
+        ]
+        for text, html in cases:
+            with self.subTest(text=text):
+                self.assertEqual(self.markdown(text), html)
+
 
 TestCommonMark.load_fixtures("commonmark.json")

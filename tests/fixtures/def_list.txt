@@ -191,7 +191,8 @@ Term
 <dl>
 <dt>Term</dt>
 <dd><p>foo</p>
-<pre><code>bar</code></pre>
+<pre><code>bar
+</code></pre>
 </dd>
 </dl>
 ````````````````````````````````

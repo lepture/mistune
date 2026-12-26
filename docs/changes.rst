@@ -11,6 +11,9 @@ Unreleased
 * Require Python 3.11 or later; remove Python 3.10 support.
 * Remove the ``typing-extensions`` runtime dependency and use ``typing.Self``
   from the standard library.
+* End the content of an indented code block with a newline, as CommonMark
+  0.31.2 and fenced code blocks do, so ``    foo`` renders as
+  ``<pre><code>foo\n</code></pre>``.
 
 Version 3.4.0
 -------------

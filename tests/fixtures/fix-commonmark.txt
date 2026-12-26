@@ -129,6 +129,47 @@ b
 ````````````````````````````````
 
 
+## HTML blocks of type 1
+
+A `<pre>`, `<script>`, `<style>` or `<textarea>` block ends at the first
+line that contains any of the four end tags, matched case-insensitively,
+even when it differs from the start tag.
+
+```````````````````````````````` example
+<PrE>text</pRe>
+*foo*
+.
+<PrE>text</pRe>
+<p><em>foo</em></p>
+````````````````````````````````
+
+```````````````````````````````` example
+<script>
+x
+</STYLE>
+*foo*
+.
+<script>
+x
+</STYLE>
+<p><em>foo</em></p>
+````````````````````````````````
+
+```````````````````````````````` example
+<textarea>
+x
+</TextArea> after
+- foo
+.
+<textarea>
+x
+</TextArea> after
+<ul>
+<li>foo</li>
+</ul>
+````````````````````````````````
+
+
 ## Max depth
 
 

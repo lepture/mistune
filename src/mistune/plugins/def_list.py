@@ -38,7 +38,8 @@ def _parse_def_item(
     head: str,
     definitions: List[Tuple[str, bool]],
 ) -> Iterable[Dict[str, Any]]:
-    for line in head.splitlines():
+    # Markdown line endings have already been normalized to LF.
+    for line in head.removesuffix("\n").split("\n"):
         yield {
             "type": "def_list_head",
             "text": line,

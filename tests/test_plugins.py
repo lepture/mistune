@@ -1,3 +1,5 @@
+from unittest import TestCase
+
 from mistune import create_markdown
 from mistune.plugins.math import math_in_list, math_in_quote
 from mistune.plugins.table import table_in_list, table_in_quote
@@ -34,6 +36,18 @@ load_plugin("abbr")
 load_plugin("math")
 load_plugin("ruby")
 load_plugin("spoiler")
+
+
+class TestDefinitionListLineEndings(TestCase):
+    def test_unicode_separators_in_term(self):
+        md = create_markdown(plugins=["def_list"])
+        for separator in ("\u0085", "\u2028", "\u2029"):
+            with self.subTest(separator=repr(separator)):
+                term = "First" + separator + "term"
+                self.assertEqual(
+                    md(term + "\nOther term\n: Definition\n"),
+                    "<dl>\n<dt>" + term + "</dt>\n<dt>Other term</dt>\n<dd>Definition</dd>\n</dl>\n",
+                )
 
 
 class TestExtraPlugins(BaseTestCase):

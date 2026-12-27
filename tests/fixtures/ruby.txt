@@ -49,6 +49,22 @@
 <p><a href="/url"><ruby>漢字<rt>ㄏㄢˋㄗˋ</rt></ruby></a></p>
 ````````````````````````````````
 
+## links following ruby
+
+```````````````````````````````` example
+[word(reading)][more](/details)
+.
+<p><ruby>word<rt>reading</rt></ruby><a href="/details">more</a></p>
+````````````````````````````````
+
+```````````````````````````````` example
+[details]: /details
+
+[word(reading)][more][details]
+.
+<p><ruby>word<rt>reading</rt></ruby><a href="/details">more</a></p>
+````````````````````````````````
+
 ## ruby splits
 
 ```````````````````````````````` example

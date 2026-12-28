@@ -54,6 +54,14 @@ class TestMarkdownRendererRoundTrip(TestCase):
     def test_escaped_marker_inside_list_item(self):
         self.assert_round_trip("- item\n\n  \\# not a heading\n")
 
+    def test_ordered_list_crossing_nine_digit_limit(self):
+        for text in (
+            "999999999. first\n1. second\n1. third\n",
+            "999999998) first\n1) second\n1) third\n   continued\n",
+        ):
+            with self.subTest(text=text):
+                self.assert_round_trip(text)
+
     def test_escaped_backtick(self):
         self.assert_round_trip(r"\`not code\`" + "\n")
 

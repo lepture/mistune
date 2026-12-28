@@ -60,6 +60,10 @@ def _render_ordered_list(renderer: "BaseRenderer", token: Dict[str, Any], state:
     attrs = token["attrs"]
     start = attrs.get("start", 1)
     for item in token["children"]:
+        # Markdown markers allow at most nine digits. Only the first marker
+        # sets the list's start, so later markers can restart at 1.
+        if start > 999_999_999 and renderer.NAME == "markdown":
+            start = 1
         leading = str(start) + token["bullet"] + " "
         item["parent"] = {
             "leading": leading,

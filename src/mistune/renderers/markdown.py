@@ -12,7 +12,8 @@ _literal_inline_markers_re = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z]
 
 #: leading markers that would be parsed as a new block (list, heading, block
 #: quote) if they appear unescaped at the start of a line.
-_block_prefix_re = re.compile(r"^(\s*)(>|[-+*]|#{1,6}|\d{1,9}[.)])(\s|$)")
+# A block quote can start immediately after ">", without a space.
+_block_prefix_re = re.compile(r"^(\s*)(>|(?:[-+*]|#{1,6}|\d{1,9}[.)])(?=\s|$))")
 
 
 class MarkdownRenderer(BaseRenderer):

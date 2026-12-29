@@ -48,6 +48,11 @@ class TestMarkdownRendererRoundTrip(TestCase):
         for marker in (r"\*", r"\-", r"\+", r"\#", r"\##", r"\>", r"1\.", r"3\)"):
             self.assert_round_trip(marker + " literal\n")
 
+    def test_literal_quote_prefix_without_space(self):
+        for text in ("\\>100 ms\n", "results\n\\>100 ms\n", "- \\>100 ms\n", "\\>>> print(1)\n"):
+            with self.subTest(text=text):
+                self.assert_round_trip(text)
+
     def test_escaped_marker_on_continuation_line(self):
         self.assert_round_trip("paragraph\n\\* not a list\n")
 

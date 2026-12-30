@@ -154,7 +154,7 @@ def _strip_table_line(line: str) -> Optional[str]:
     text = line.rstrip("\n").rstrip(" \t")
     if not text or "|" not in text:
         return None
-    return text
+    return text.lstrip(" ").removeprefix("|")
 
 
 def _split_table_cells(text: str) -> List[str]:

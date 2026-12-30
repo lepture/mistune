@@ -8,6 +8,8 @@ Unreleased
 
 * Use the language name from the fence info string in the Pygments renderer
   example, allowing additional metadata after it.
+* Do not add an empty first column to tables whose rows start with a pipe but
+  do not end with one.
 * Require Python 3.11 or later; remove Python 3.10 support.
 * Remove the ``typing-extensions`` runtime dependency and use ``typing.Self``
   from the standard library.

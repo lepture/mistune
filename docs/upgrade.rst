@@ -47,7 +47,7 @@ There is no ``AstRenderer`` in v3, just pass ``None`` or ``'ast'`` to ``create_m
 
     import mistune
 
-    md = mistune.create_markdown(renderer='ast') # or render=None
+    md = mistune.create_markdown(renderer='ast') # or renderer=None
     md('...markdown text...')
 
 Plugins

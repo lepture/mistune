@@ -1,9 +1,14 @@
-from textwrap import indent
 from typing import Any, Dict, Iterable, List, cast
 
 from ..core import BaseRenderer, BlockState
 from ..util import strip_end
 from ._list import render_list, render_list_item
+
+
+def _indent(text: str) -> str:
+    # Markdown normalizes line endings to LF. textwrap.indent would also
+    # insert spaces after Unicode separators inside the content.
+    return "\n".join("   " + line if line.strip() else line for line in text.split("\n"))
 
 
 class RSTRenderer(BaseRenderer):
@@ -95,7 +100,7 @@ class RSTRenderer(BaseRenderer):
             text = ".. figure:: " + cast(str, attrs["url"])
             if title:
                 text += "\n   :alt: " + title
-            text += "\n\n" + indent(alt, "   ")
+            text += "\n\n" + _indent(alt)
         else:
             text = self.render_tokens(children, state)
             lines = text.split("<linebreak>")
@@ -122,7 +127,7 @@ class RSTRenderer(BaseRenderer):
     def block_code(self, token: Dict[str, Any], state: BlockState) -> str:
         attrs = token.get("attrs", {})
         info = cast(str, attrs.get("info"))
-        code = indent(cast(str, token["raw"]), "   ")
+        code = _indent(cast(str, token["raw"]))
         if info:
             lang = info.split()[0]
             return ".. code:: " + lang + "\n\n" + code + "\n"
@@ -130,7 +135,7 @@ class RSTRenderer(BaseRenderer):
             return "::\n\n" + code + "\n\n"
 
     def block_quote(self, token: Dict[str, Any], state: BlockState) -> str:
-        text = indent(self.render_children(token, state), "   ")
+        text = _indent(self.render_children(token, state))
         prev = token.get("prev")
         ignore_blocks = (
             "paragraph",
@@ -145,7 +150,7 @@ class RSTRenderer(BaseRenderer):
 
     def block_html(self, token: Dict[str, Any], state: BlockState) -> str:
         raw = token["raw"]
-        return ".. raw:: html\n\n" + indent(raw, "   ") + "\n\n"
+        return ".. raw:: html\n\n" + _indent(raw) + "\n\n"
 
     def block_error(self, token: Dict[str, Any], state: BlockState) -> str:
         return ""

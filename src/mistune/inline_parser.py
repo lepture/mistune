@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Iterable, List, Match, MutableMapping, Optional, Set, Tuple, Union
+from typing import Any, Callable, Dict, Iterable, List, Match, MutableMapping, Optional, Set, Tuple, Union
 
 from ._inline.emphasis import finalize_emphasis_tokens
 from ._inline.links import parse_link_close, parse_link_open
@@ -109,6 +109,7 @@ class InlineParser(Parser[InlineState]):
         self._fast_trigger_re: Optional[re.Pattern[str]] = None
         self._fast_trigger_re_chars: Optional[Tuple[str, ...]] = None
         self._rule_start_chars: Dict[str, Set[str]] = {}
+        self.before_finalize_hooks: List[Callable[[InlineState, List[Dict[str, Any]], int], None]] = []
         # lazy add linebreak
         if hard_wrap:
             self.specification["linebreak"] = self.HARD_LINEBREAK
@@ -318,8 +319,14 @@ class InlineParser(Parser[InlineState]):
             self.process_text(state.src, state)
         elif pos < len(state.src):
             self.process_text(state.src[pos:], state)
-        state.tokens = self.finalize_tokens(state.tokens, state.depth)
+        state.tokens = self._finalize_inline(state, state.tokens, state.depth)
         return state.tokens
+
+    def _finalize_inline(self, state: InlineState, tokens: List[Dict[str, Any]], depth: int) -> List[Dict[str, Any]]:
+        # Link labels are finalized separately from their surrounding text.
+        for hook in self.before_finalize_hooks:
+            hook(state, tokens, self.max_nested_level - depth)
+        return self.finalize_tokens(tokens, depth)
 
     def finalize_tokens(self, tokens: List[Dict[str, Any]], depth: int) -> List[Dict[str, Any]]:
         remaining = self.max_nested_level - depth

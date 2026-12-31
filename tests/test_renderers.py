@@ -30,6 +30,28 @@ class TestRSTRendererLineBreaks(TestCase):
                 self.assertEqual(render(text), expected)
 
 
+class TestRSTRendererIndentation(TestCase):
+    render = create_markdown(renderer=RSTRenderer())
+
+    def test_unicode_separators_are_content(self):
+        for separator in ("\u0085", "\u2028", "\u2029"):
+            text = "first" + separator + "second"
+            for source, expected in (
+                (f"~~~text\n{text}\n~~~\n", f".. code:: text\n\n   {text}\n"),
+                (f"> {text}\n", f"   {text}\n"),
+                (f"<div>\n{text}\n</div>\n", f".. raw:: html\n\n   <div>\n   {text}\n   </div>\n"),
+                (f"![{text}](img.png)\n", f".. figure:: img.png\n\n   {text}\n"),
+            ):
+                with self.subTest(source=source):
+                    self.assertEqual(self.render(source), expected)
+
+    def test_indents_nonblank_lines_after_newline_normalization(self):
+        for newline in ("\n", "\r\n", "\r"):
+            source = newline.join(("~~~text", "first", "", "second", "~~~", ""))
+            with self.subTest(newline=newline):
+                self.assertEqual(self.render(source), ".. code:: text\n\n   first\n\n   second\n")
+
+
 class TestMarkdownRendererRoundTrip(TestCase):
     """Reformatting valid Markdown must not change its meaning: rendering the
     reformatted source to HTML must match rendering the original source."""

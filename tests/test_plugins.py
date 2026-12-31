@@ -96,3 +96,40 @@ class TestFootnoteReferenceDefinitions(BaseTestCase):
         text = "Text[^one].\n\n[^one]: See [link][missing].\n\n    Another paragraph.\n"
         result = create_markdown(plugins=["footnotes"])(text)
         self.assertIn("[link][missing]", result)
+
+
+class TestAbbreviationRuns(BaseTestCase):
+    def test_longest_label_across_inline_fragments(self):
+        md = create_markdown(plugins=["abbr"])
+        result = md("HTTP_2 and HTTP and HTTP_2.\n\n*[HTTP]: short\n*[HTTP_2]: long")
+        self.assertEqual(
+            result,
+            '<p><abbr title="long">HTTP_2</abbr> and <abbr title="short">HTTP</abbr> '
+            'and <abbr title="long">HTTP_2</abbr>.</p>\n',
+        )
+
+    def test_abbreviations_in_emphasis_and_link_labels(self):
+        md = create_markdown(plugins=["abbr"])
+        result = md("**A_B_C** [A_B_C](/ref) `A_B_C`\n\n*[A_B_C]: letters")
+        abbr = '<abbr title="letters">A_B_C</abbr>'
+        self.assertEqual(result, f'<p><strong>{abbr}</strong> <a href="/ref">{abbr}</a> <code>A_B_C</code></p>\n')
+
+    def test_escapes_surrounding_a_split_label(self):
+        md = create_markdown(plugins=["abbr"])
+        result = md(r"\*A\_B\* and *normal*" + "\n\n*[A_B]: pair")
+        self.assertEqual(result, '<p>*<abbr title="pair">A_B</abbr>* and <em>normal</em></p>\n')
+
+    def test_no_match_across_non_text_tokens(self):
+        md = create_markdown(renderer="ast", plugins=["abbr"])
+        result = md("A`_`B A_B\n\n*[A_B]: pair")
+        children = result[0]["children"]
+        self.assertEqual([child["type"] for child in children], ["text", "codespan", "text", "abbr"])
+        self.assertEqual(children[-1]["attrs"], {"title": "pair"})
+
+    def test_link_label_respects_max_nested_level(self):
+        md = create_markdown(renderer="ast", plugins=["abbr"])
+        md.inline.max_nested_level = 1
+        result = md("[A_B](/ref) A_B\n\n*[A_B]: pair")
+        link, space, abbr = result[0]["children"]
+        self.assertEqual(link["children"], [{"type": "text", "raw": "A_B"}])
+        self.assertEqual(abbr["type"], "abbr")

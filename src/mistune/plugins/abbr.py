@@ -1,6 +1,6 @@
 import re
-import types
-from typing import TYPE_CHECKING, List, Match, Tuple
+from itertools import groupby
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Match
 
 from ..helpers import PREVENT_BACKSLASH
 from ..util import escape
@@ -8,11 +8,10 @@ from ..util import escape
 if TYPE_CHECKING:
     from ..block_parser import BlockParser
     from ..core import BaseRenderer, BlockState, InlineState
-    from ..inline_parser import InlineParser
     from ..markdown import Markdown
 
 __all__ = ["abbr"]
-TextSegment = Tuple[str, bool]
+Token = Dict[str, Any]
 
 # https://michelf.ca/projects/php-markdown/extra/#abbr
 REF_ABBR = (
@@ -34,77 +33,48 @@ def parse_ref_abbr(block: "BlockParser", m: Match[str], state: "BlockState") -> 
     return m.end() + 1
 
 
-def _append_text(
-    inline: "InlineParser",
-    text: str,
-    state: "InlineState",
-    parse_emphasis: bool,
-) -> None:
-    type(inline).process_text(inline, text, state, parse_emphasis=parse_emphasis)
-
-
-def _append_text_segments(
-    inline: "InlineParser",
-    segments: List[TextSegment],
-    state: "InlineState",
-    start: int,
-    end: int,
-) -> None:
+def _expand_text_run(tokens: List[Token], pattern: re.Pattern[str], ref: Dict[str, str]) -> Iterator[Token]:
+    # Scan the complete run once. Walk the original tokens alongside the
+    # matches so unmatched slices keep their escape and emphasis flags.
+    text = "".join(token["raw"] for token in tokens)
+    matches = pattern.finditer(text)
+    match = next(matches, None)
     offset = 0
-    for value, parse_emphasis in segments:
-        next_offset = offset + len(value)
-        if start < next_offset and end > offset:
-            part_start = max(start - offset, 0)
-            part_end = min(end - offset, len(value))
-            _append_text(inline, value[part_start:part_end], state, parse_emphasis)
-        offset = next_offset
-
-
-def process_text(
-    inline: "InlineParser",
-    text: str,
-    state: "InlineState",
-    parse_emphasis: bool = True,
-) -> None:
-    ref = state.env.get("ref_abbrs")
-    if not ref or state.depth >= inline.max_nested_level:
-        return _append_text(inline, text, state, parse_emphasis)
-
-    segments: List[TextSegment] = []
-    if state.tokens:
-        last = state.tokens[-1]
-        if last["type"] == "text":
-            state.tokens.pop()
-            segments.append((last["raw"], last.get("_emphasis", True)))
-    segments.append((text, parse_emphasis))
-    text = "".join(value for value, _ in segments)
-
-    abbrs_re = state.env.get("abbrs_re")
-    if not abbrs_re:
-        abbrs_re = re.compile(r"|".join(re.escape(k) for k in sorted(ref, key=len, reverse=True)))
-        state.env["abbrs_re"] = abbrs_re
-
     pos = 0
-    while pos < len(text):
-        m = abbrs_re.search(text, pos)
-        if not m:
-            break
+    for token in tokens:
+        end = offset + len(token["raw"])
+        while match and match.start() < end:
+            if pos < match.start():
+                yield {**token, "raw": text[pos : match.start()]}
+            label = match.group()
+            yield {"type": "abbr", "children": [{"type": "text", "raw": label}], "attrs": {"title": ref[label]}}
+            pos = match.end()
+            match = next(matches, None)
+        if pos < end:
+            yield token if pos == offset else {**token, "raw": text[pos:end]}
+            pos = end
+        offset = end
 
-        end_pos = m.start()
-        if end_pos > pos:
-            _append_text_segments(inline, segments, state, pos, end_pos)
 
-        label = m.group(0)
-        state.append_token(
-            {"type": "abbr", "children": [{"type": "text", "raw": label}], "attrs": {"title": ref[label]}}
-        )
-        pos = m.end()
+def _expand_abbreviations(state: "InlineState", tokens: List[Token], remaining: int) -> None:
+    ref = state.env.get("ref_abbrs")
+    if not ref or remaining <= 0:
+        return
 
-    if pos == 0:
-        # special case, just pure text
-        _append_text_segments(inline, segments, state, 0, len(text))
-    elif pos < len(text):
-        _append_text_segments(inline, segments, state, pos, len(text))
+    pattern = state.env.get("abbrs_re")
+    if pattern is None:
+        pattern = re.compile("|".join(re.escape(k) for k in sorted(ref, key=len, reverse=True)))
+        state.env["abbrs_re"] = pattern
+
+    # An inline trigger such as "_" can split a label into several tokens.
+    # Match after resolving links and before processing emphasis.
+    result: List[Token] = []
+    for is_text, run in groupby(tokens, key=lambda token: token["type"] == "text"):
+        if is_text:
+            result.extend(_expand_text_run(list(run), pattern, ref))
+        else:
+            result.extend(run)
+    tokens[:] = result
 
 
 def render_abbr(renderer: "BaseRenderer", text: str, title: str) -> str:
@@ -137,7 +107,6 @@ def abbr(md: "Markdown") -> None:
     :param md: Markdown instance
     """
     md.block.register("ref_abbr", REF_ABBR, parse_ref_abbr, before="paragraph")
-    # replace process_text
-    md.inline.process_text = types.MethodType(process_text, md.inline)  # type: ignore[method-assign]
+    md.inline.before_finalize_hooks.append(_expand_abbreviations)
     if md.renderer and md.renderer.NAME == "html":
         md.renderer.register("abbr", render_abbr)

@@ -58,6 +58,10 @@ class MarkdownRenderer(BaseRenderer):
         # other characters and is left untouched.
         if raw and all(c in "*_" for c in raw):
             return "".join("\\" + c for c in raw)
+        # A lone bracket is an escaped (``\[``) or unmatched one. Unescaped, an
+        # escaped pair would turn into link syntax on the round-trip.
+        if raw in ("[", "]", "!["):
+            return "".join("\\" + c for c in raw)
         # Keep literal escapes, code delimiters, image introducers, HTML
         # delimiters and entity prefixes from becoming markup on re-parse.
         # Complete entity references already in this token keep their meaning;

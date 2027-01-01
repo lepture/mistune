@@ -43,6 +43,14 @@ class TestMarkdownRendererRoundTrip(TestCase):
             self.to_html(text),
         )
 
+    def test_escaped_brackets(self):
+        render = create_markdown(renderer=MarkdownRenderer())
+        html = create_markdown()
+        for text in ("\\[a\\](b)\n", "[a\\]b](c)\n", "\\!\\[a](b)\n"):
+            with self.subTest(text=text):
+                self.assertEqual(render(text), text)
+                self.assertEqual(html(render(text)), html(text))
+
     def test_escaped_block_markers(self):
         # an escaped leading marker is literal text, not a new block
         for marker in (r"\*", r"\-", r"\+", r"\#", r"\##", r"\>", r"1\.", r"3\)"):

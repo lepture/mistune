@@ -66,6 +66,18 @@ class TestExtraPlugins(BaseTestCase):
         self.assertIn('class="math"', md2(text))
 
 
+class TestFootnoteIndentation(BaseTestCase):
+    def test_fenced_code_keeps_relative_indentation(self):
+        text = "Note[^1]\n\n[^1]: Example\n\n  ~~~python\n  if ready:\n    run()\n  ~~~\n"
+        result = create_markdown(plugins=["footnotes"])(text)
+        self.assertIn('<code class="language-python">if ready:\n  run()\n</code>', result)
+
+    def test_nested_list_keeps_relative_indentation(self):
+        text = "Note[^1]\n\n[^1]: Example\n\n  - outer\n    - inner\n"
+        result = create_markdown(plugins=["footnotes"])(text)
+        self.assertIn("<li>outer<ul>\n<li>inner</li>\n</ul>\n</li>", result)
+
+
 class TestFootnoteReferenceDefinitions(BaseTestCase):
     def test_definition_before_another_paragraph(self):
         text = (

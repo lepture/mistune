@@ -74,7 +74,8 @@ def parse_footnote_item(block: "BlockParser", key: str, index: int, state: Block
 
     if second_line:
         spaces = len(second_line) - len(second_line.lstrip())
-        pattern = re.compile(r"^ {" + str(spaces) + r",}", flags=re.M)
+        # Strip only the continuation prefix, keeping indentation inside code and lists.
+        pattern = re.compile(r"^ {" + str(spaces) + r"}", flags=re.M)
         text = pattern.sub("", text).strip()
 
         footer_state = state.child_state(text + "\n")

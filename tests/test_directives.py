@@ -92,6 +92,29 @@ class TestFencedDirectiveInList(BaseTestCase):
         self.assertIn("<p>body</p>", html)
 
 
+class TestFencedDirectiveMarkers(BaseTestCase):
+    def test_regex_special_markers(self):
+        # The closing fence is found with a regex built from the marker, so a
+        # marker that is a regex metacharacter has to be matched literally.
+        expected = (
+            '<section class="admonition note">\n'
+            '<p class="admonition-title">Title</p>\n'
+            "<p>first line</p>\n"
+            "<p>second line</p>\n"
+            "</section>\n"
+            "<p>after</p>\n"
+        )
+        for marker in "+*.|$^?":
+            with self.subTest(marker=marker):
+                md = create_markdown(
+                    escape=False,
+                    plugins=[FencedDirective([Admonition()], markers=marker)],
+                )
+                fence = marker * 3
+                text = fence + "{note} Title\nfirst line\n\nsecond line\n" + fence + "\n\nafter\n"
+                self.assertEqual(md(text), expected)
+
+
 class TestDirectiveInclude(BaseTestCase):
     md = create_markdown(escape=False, plugins=[RSTDirective([Include()])])  # type: ignore[list-item]
 
